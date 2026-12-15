@@ -7,8 +7,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="https://unpkg.com/html5-qrcode"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://unpkg.com/html5-qrcode" crossorigin="anonymous"></script>
 
   <style>
     :root {
@@ -93,6 +93,7 @@
     .mt-2 { margin-top: 8px !important; }
     .mt-3 { margin-top: 12px !important; }
     .mt-4 { margin-top: 16px !important; }
+    .ms-1 { margin-left: 4px !important; }
     .p-3 { padding: 14px !important; }
     .py-2 { padding-top: 8px !important; padding-bottom: 8px !important; }
     .py-3 { padding-top: 14px !important; padding-bottom: 14px !important; }
@@ -115,6 +116,7 @@
     .bg-white { background-color: #ffffff !important; }
     .border { border: 1px solid #e5e7eb !important; }
     .border-top { border-top: 1px solid #e5e7eb !important; }
+    .border-danger { border-color: #dc3545 !important; }
     .rounded { border-radius: 8px !important; }
     .rounded-3 { border-radius: 12px !important; }
     .shadow-sm { box-shadow: 0 2px 6px rgba(0,0,0,0.06) !important; }
@@ -202,6 +204,19 @@
     .input-group > .btn {
       flex: 0 0 auto;
       height: 44px;
+    }
+    .btn-qr-scan {
+      background-color: #eaf4ef;
+      color: #14452f;
+      border: 1.5px solid #9ecab4;
+      border-radius: 10px;
+      width: 48px;
+      padding: 0;
+      font-size: 1.1rem;
+    }
+    .btn-qr-scan:hover {
+      background-color: #d7ece2;
+      color: #0f3624;
     }
     .btn {
       display: inline-flex;
@@ -295,6 +310,14 @@
       border-left: 5px solid var(--pe-green);
       padding-left: 12px;
       margin-bottom: 1.1rem;
+    }
+    .fifo-note-bar {
+      background-color: #f0f7ff;
+      color: #1d4ed8;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      margin-bottom: 10px;
     }
     .loc-occupied-box {
       background-color: #fef2f2;
@@ -482,7 +505,7 @@
         <div class="tab-pane fade show active" id="tab-inbound">
           <div class="card-panel">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-              <h5 class="section-title mb-0"><i class="fas fa-arrow-circle-down"></i>บันทึกนำเข้าสินค้า (Put-away)</h5>
+              <h5 class="section-title mb-0"><i class="fas fa-arrow-circle-down"></i> บันทึกนำเข้าสินค้า (Put-away)</h5>
               <button type="button" class="btn btn-sm btn-outline-secondary" onclick="clearInboundForm()">
                 <i class="fas fa-eraser"></i> ล้างค่าฟอร์ม
               </button>
@@ -490,18 +513,18 @@
             <form id="form-inbound" onsubmit="submitInbound(event)">
               <div class="row g-3">
                 <div class="col-md-6">
-                  <label class="form-label">ขั้นที่ 1 : สแกน / กรอกตำแหน่งจัดเก็บ (Location) *</label>
+                  <label class="form-label"><i class="fas fa-qrcode text-success"></i> ขั้นที่ 1 : สแกน / กรอกตำแหน่งจัดเก็บ (Location) *</label>
                   <div class="input-group">
                     <input type="text" id="in-location" class="form-control" placeholder="เช่น W01A0711 หรือ ST-01" oninput="checkLocationOccupied()" onchange="checkLocationOccupied()" onkeydown="handleBarcodeEnter(event, 'in-code')" required>
-                    <button type="button" class="btn btn-outline-success" onclick="scanToField('in-location')" title="สแกนด้วยกล้อง"><i class="fas fa-camera"></i></button>
+                    <button type="button" class="btn btn-qr-scan" onclick="scanToField('in-location')" title="สแกน QR / กล้อง"><i class="fas fa-qrcode"></i></button>
                   </div>
                   <div id="in-location-alert" class="mt-2 d-none"></div>
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label">ขั้นที่ 2 : สแกน / กรอกรหัสสินค้า (Item Code) *</label>
+                  <label class="form-label"><i class="fas fa-qrcode text-success"></i> ขั้นที่ 2 : สแกน / กรอกรหัสสินค้า (Item Code) *</label>
                   <div class="input-group">
                     <input type="text" id="in-code" list="master-code-list" class="form-control" placeholder="สแกนรหัสสินค้า หรือพิมพ์รหัส" oninput="handleItemScanOrInput('in')" onchange="handleItemScanOrInput('in')" onkeydown="handleBarcodeEnter(event, 'in-pallet')" required>
-                    <button type="button" class="btn btn-outline-success" onclick="scanToField('in-code')" title="สแกนด้วยกล้อง"><i class="fas fa-camera"></i></button>
+                    <button type="button" class="btn btn-qr-scan" onclick="scanToField('in-code')" title="สแกน QR / กล้อง"><i class="fas fa-qrcode"></i></button>
                   </div>
                 </div>
                 <div class="col-12">
@@ -511,26 +534,26 @@
                   </div>
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label">หมายเลขพาเลท (Pallet No.) <span class="text-muted fw-normal small">(ถ้าไม่มีจะแสดงเป็น -)</span></label>
+                  <label class="form-label">หมายเลขพาเลท (Pallet No.) <span class="text-muted fw-normal small">(ถ้าไม่มีเว้นว่างได้)</span></label>
                   <input type="text" id="in-pallet" class="form-control" placeholder="เช่น 12/20 หรือเว้นว่างหากไม่มี" onkeydown="handleBarcodeEnter(event, 'in-lot')">
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label">Lot Serial <span class="text-muted fw-normal small">(ถ้าไม่มีจะแสดงเป็น -)</span></label>
+                  <label class="form-label">Lot Serial <span class="text-muted fw-normal small">(ถ้าไม่มีเว้นว่างได้)</span></label>
                   <input type="text" id="in-lot" class="form-control" placeholder="เช่น 20261211 หรือเว้นว่างหากไม่มี" onkeydown="handleBarcodeEnter(event, 'in-po')">
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label">PO No. <span class="text-muted fw-normal small">(ถ้าไม่มีจะแสดงเป็น -)</span></label>
-                  <input type="text" id="in-po" class="form-control" placeholder="เช่น 12699" onkeydown="handleBarcodeEnter(event, 'in-container')">
+                  <label class="form-label">PO No. <span class="text-muted fw-normal small">(ถ้าไม่มีเว้นว่างได้)</span></label>
+                  <input type="text" id="in-po" class="form-control" placeholder="เช่น 12699 หรือเว้นว่างหากไม่มี" onkeydown="handleBarcodeEnter(event, 'in-container')">
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label">Container No. <span class="text-muted fw-normal small">(ถ้าไม่มีจะแสดงเป็น -)</span></label>
-                  <input type="text" id="in-container" class="form-control" placeholder="เช่น 1/2" onkeydown="handleBarcodeEnter(event, 'in-qty')">
+                  <label class="form-label">Container No. <span class="text-muted fw-normal small">(ถ้าไม่มีเว้นว่างได้)</span></label>
+                  <input type="text" id="in-container" class="form-control" placeholder="เช่น 1/2 หรือเว้นว่างหากไม่มี" onkeydown="handleBarcodeEnter(event, 'in-qty')">
                 </div>
-                <div class="col-6">
+                <div class="col-md-6">
                   <label class="form-label">จำนวนรับเข้า (Qty) *</label>
                   <input type="number" id="in-qty" class="form-control" min="0.01" step="any" placeholder="0" required>
                 </div>
-                <div class="col-6">
+                <div class="col-md-6">
                   <label class="form-label">หน่วยนับ (Unit)</label>
                   <select id="in-unit" class="form-select unit-dropdown">
                     <option value="Kg">Kg</option>
@@ -543,7 +566,7 @@
                 </div>
                 <div class="col-12 mt-3">
                   <button type="submit" id="btn-submit-inbound" class="btn btn-success btn-lg w-100 fw-bold" style="background-color: var(--pe-dark-green);">
-                    <i class="fas fa-save"></i>บันทึกนำเข้าสินค้า
+                    <i class="fas fa-save"></i> บันทึกนำเข้าสินค้า
                   </button>
                 </div>
               </div>
@@ -553,21 +576,20 @@
 
         <div class="tab-pane fade" id="tab-outbound">
           <div class="card-panel">
-            <h5 class="section-title text-danger" style="border-color: #dc3545;"><i class="fas fa-arrow-circle-up"></i>เบิกจ่ายสินค้า (Outbound - FIFO)</h5>
+            <h5 class="section-title text-danger" style="border-color: #dc3545;"><i class="fas fa-arrow-circle-up"></i> เบิกจ่ายสินค้า (Outbound - FIFO)</h5>
             <div class="row g-2 mb-2">
               <div class="col-md-6">
-                <label class="form-label">สแกน / ค้นหาสินค้าที่ต้องการเบิก</label>
+                <label class="form-label"><i class="fas fa-qrcode text-success"></i> สแกน / ค้นหาสินค้าที่ต้องการเบิก (รหัส, ชื่อสินค้า, Location, Lot, Pallet, PO หรือ Container)</label>
                 <div class="input-group">
                   <input type="text" id="out-search" class="form-control" placeholder="สแกนรหัสสินค้า หรือ Location เช่น W01A0711, เลข PO..." oninput="searchOutboundStock()" onkeyup="searchOutboundStock()">
-                  <button type="button" class="btn btn-outline-secondary" onclick="clearOutboundSearch()"><i class="fas fa-times"></i></button>
-                  <button type="button" class="btn btn-outline-danger" onclick="scanToField('out-search')"><i class="fas fa-camera"></i></button>
+                  <button type="button" class="btn btn-qr-scan" onclick="scanToField('out-search')" title="สแกน QR / กล้อง"><i class="fas fa-qrcode"></i></button>
                 </div>
               </div>
               <div class="col-md-2">
-                <label class="form-label">ขนาดใบหยิบ</label>
+                <label class="form-label">ขนาดกระดาษ</label>
                 <select id="pick-paper-size" class="form-select">
-                  <option value="A4">A4 แนวนอน</option>
-                  <option value="A6">A6 แนวนอน</option>
+                  <option value="A4">A4</option>
+                  <option value="A6">A6</option>
                 </select>
               </div>
               <div class="col-md-4">
@@ -578,13 +600,17 @@
               </div>
             </div>
 
+            <div class="fifo-note-bar">
+              <i class="fas fa-info-circle"></i> ระบบเรียงลำดับตาม <b>Lot Serial (FIFO)</b> โดยจัดล็อตเก่าสุดขึ้นก่อน • ติ๊กช่องสี่เหลี่ยมเพื่อพิมพ์ใบหยิบ หรือกด <b>เลือก</b> เพื่อตัดสต็อก
+            </div>
+
             <div class="table-responsive mb-3">
               <table class="table table-bordered table-sm">
                 <thead class="table-warning">
                   <tr>
                     <th class="text-center"><input type="checkbox" id="pick-select-all" onchange="toggleAllPickChecks(this)"></th>
                     <th class="text-center">เบิกออก</th>
-                    <th>Lot (FIFO)</th>
+                    <th>Lot (เรียง FIFO)</th>
                     <th>Location</th>
                     <th>Pallet No.</th>
                     <th>PO No.</th>
@@ -600,23 +626,23 @@
             </div>
 
             <form id="form-outbound" onsubmit="submitOutbound(event)" class="border-top pt-3">
-              <div class="row g-2">
-                <div class="col-md-4"><label class="form-label small">Location ที่เบิก</label><input type="text" id="out-location" class="form-control bg-light" readonly required></div>
-                <div class="col-md-4"><label class="form-label small">Pallet No.</label><input type="text" id="out-pallet" class="form-control bg-light" readonly required></div>
-                <div class="col-md-4"><label class="form-label small">Lot Serial</label><input type="text" id="out-lot" class="form-control bg-light" readonly required></div>
+              <div class="row g-3">
+                <div class="col-md-4"><label class="form-label small">Location ที่เบิก</label><input type="text" id="out-location" class="form-control bg-light" value="-" readonly required></div>
+                <div class="col-md-4"><label class="form-label small">Pallet No.</label><input type="text" id="out-pallet" class="form-control bg-light" value="-" readonly required></div>
+                <div class="col-md-4"><label class="form-label small">Lot Serial</label><input type="text" id="out-lot" class="form-control bg-light" value="-" readonly required></div>
                 <div class="col-md-6"><label class="form-label small text-primary">PO No.</label><input type="text" id="out-po" class="form-control bg-light fw-bold text-primary" value="-" readonly></div>
                 <div class="col-md-6"><label class="form-label small text-primary">Container No.</label><input type="text" id="out-container" class="form-control bg-light fw-bold text-primary" value="-" readonly></div>
-                <div class="col-md-4"><label class="form-label small">รหัสสินค้า</label><input type="text" id="out-code" class="form-control bg-light" readonly required></div>
-                <div class="col-md-8"><label class="form-label small">ชื่อสินค้า</label><input type="text" id="out-name" class="form-control bg-light" readonly required></div>
-                <div class="col-6">
+                <div class="col-md-4"><label class="form-label small">รหัสสินค้า</label><input type="text" id="out-code" class="form-control bg-light" value="-" readonly required></div>
+                <div class="col-md-8"><label class="form-label small">ชื่อสินค้า</label><input type="text" id="out-name" class="form-control bg-light" value="-" readonly required></div>
+                <div class="col-md-6">
                   <label class="form-label text-danger">จำนวนที่เบิกออก *</label>
                   <input type="number" id="out-qty" class="form-control border-danger" min="0.01" step="any" required>
                   <small class="text-muted">ยอดคงเหลือสูงสุด: <span id="out-max-qty" class="fw-bold text-danger">0</span></small>
                 </div>
-                <div class="col-6"><label class="form-label">หน่วยนับ (Unit)</label><input type="text" id="out-unit" class="form-control bg-light" readonly></div>
+                <div class="col-md-6"><label class="form-label">หน่วยนับ (Unit)</label><input type="text" id="out-unit" class="form-control bg-light" value="-" readonly></div>
                 <div class="col-12 mt-3">
                   <button type="submit" id="btn-submit-outbound" class="btn btn-danger btn-lg w-100 fw-bold">
-                    <i class="fas fa-check-circle"></i>ยืนยันการเบิกจ่ายสินค้า (ตัดสต็อกทันที)
+                    <i class="fas fa-check-circle"></i> ยืนยันการเบิกจ่ายสินค้า (ตัดสต็อกทันที)
                   </button>
                 </div>
               </div>
@@ -626,12 +652,12 @@
 
         <div class="tab-pane fade" id="tab-count">
           <div class="card-panel">
-            <h5 class="section-title text-primary" style="border-color: #2563eb;"><i class="fas fa-clipboard-list"></i>เครื่องมือตรวจนับสต็อกและประวัติการเคลื่อนไหว</h5>
+            <h5 class="section-title text-primary" style="border-color: #2563eb;"><i class="fas fa-clipboard-list"></i> เครื่องมือตรวจนับสต็อกและประวัติการเคลื่อนไหว</h5>
             <div class="mb-3">
               <label class="form-label">สแกน / ระบุคำค้นหา</label>
               <div class="input-group">
                 <input type="text" id="audit-keyword" class="form-control" placeholder="สแกน Location เช่น W01A0711 หรือรหัสสินค้า, เลขพาเลท, 12699" oninput="runCycleCountAudit()">
-                <button type="button" class="btn btn-outline-primary" onclick="scanToField('audit-keyword')"><i class="fas fa-camera"></i></button>
+                <button type="button" class="btn btn-qr-scan" onclick="scanToField('audit-keyword')" title="สแกน QR / กล้อง"><i class="fas fa-qrcode"></i></button>
               </div>
             </div>
             <div class="row g-3 mb-3">
@@ -639,7 +665,7 @@
               <div class="col-md-6"><label class="form-label">ถึงวันที่:</label><input type="date" id="audit-date-to" class="form-control" onchange="runCycleCountAudit()"></div>
             </div>
             <div class="row g-2 mb-3">
-              <div class="col-md-9"><button type="button" class="btn btn-primary btn-lg w-100 fw-bold" onclick="runCycleCountAudit()"><i class="fas fa-search"></i>ค้นหาและคำนวณผลตรวจนับ</button></div>
+              <div class="col-md-9"><button type="button" class="btn btn-primary btn-lg w-100 fw-bold" onclick="runCycleCountAudit()"><i class="fas fa-search"></i> ค้นหาและคำนวณผลตรวจนับ</button></div>
               <div class="col-md-3"><button type="button" class="btn btn-outline-secondary btn-lg w-100 fw-bold" onclick="resetCycleCountAudit()"><i class="fas fa-undo"></i> ล้างตัวกรอง</button></div>
             </div>
             <div class="audit-tip-box mb-4"><b>คำแนะนำ:</b> สแกนตำแหน่ง Location รหัสสินค้า เลขพาเลท เลขล็อต เลข PO หรือเลือกช่วงวันที่เพื่อดูยอดรับเข้า–เบิกออก</div>
@@ -720,24 +746,52 @@
 
         <div class="tab-pane fade" id="tab-qr">
           <div class="card-panel">
-            <h5 class="section-title">สร้างและพิมพ์ป้าย QR Code (ขนาด A6 แนวนอน)</h5>
+            <h5 class="section-title"><i class="fas fa-qrcode"></i> สร้างและพิมพ์ป้าย QR Code (ขนาด A6 แนวนอน)</h5>
             <div class="row g-3 mb-4">
-              <div class="col-md-4"><label class="form-label">ประเภทป้าย</label><select id="qr-type" class="form-select" onchange="toggleQrInputs(); generateQrLabel();"><option value="ITEM">ป้ายติดพาเลทสินค้า (Item + Pallet + Lot)</option><option value="LOCATION">ป้ายชื่อตำแหน่งจัดเก็บ (Location Rack)</option></select></div>
-              <div class="col-md-4"><label class="form-label">รหัสสินค้า / Location</label><input type="text" id="qr-code-input" list="master-code-list" class="form-control" oninput="handleQrCodeInput()" onchange="handleQrCodeInput()"></div>
-              <div class="col-md-4"><label class="form-label">ชื่อสินค้า / รายละเอียด</label><div id="qr-name-wrapper"><input type="text" id="qr-name-input" class="form-control" oninput="generateQrLabel()"></div></div>
-              <div class="col-md-3 qr-item-only"><label class="form-label">Pallet No.</label><input type="text" id="qr-pallet-input" class="form-control" oninput="generateQrLabel()"></div>
-              <div class="col-md-3 qr-item-only"><label class="form-label">Lot Serial</label><input type="text" id="qr-lot-input" class="form-control" oninput="generateQrLabel()"></div>
-              <div class="col-md-3 qr-item-only"><label class="form-label">จำนวน (Qty)</label><input type="number" id="qr-qty-input" class="form-control" oninput="generateQrLabel()"></div>
-              <div class="col-md-3 qr-item-only"><label class="form-label">หน่วยนับ (Unit)</label><select id="qr-unit-input" class="form-select unit-dropdown" onchange="generateQrLabel()"><option value="Kg">Kg</option><option value="Cartons">Cartons</option><option value="Carton">Carton</option><option value="Pack">Pack</option><option value="pcs">pcs</option><option value="pc">pc</option></select></div>
-              <div class="col-12"><button type="button" class="btn btn-dark btn-lg w-100 fw-bold" onclick="printQrLabel()"><i class="fas fa-print"></i>สั่งพิมพ์ป้าย (A6 แนวนอน)</button></div>
+              <div class="col-md-4">
+                <label class="form-label">ประเภทป้าย</label>
+                <select id="qr-type" class="form-select" onchange="toggleQrInputs(); generateQrLabel();">
+                  <option value="ITEM">ป้ายติดพาเลทสินค้า (Item + Pallet + Lot)</option>
+                  <option value="LOCATION">ป้ายชื่อตำแหน่งจัดเก็บ (Location Rack)</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">รหัสสินค้า / Location</label>
+                <input type="text" id="qr-code-input" list="master-code-list" class="form-control" placeholder="เช่น FG010008 หรือ W01A0711" oninput="handleQrCodeInput()" onchange="handleQrCodeInput()">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">ชื่อสินค้า / รายละเอียด</label>
+                <div id="qr-name-wrapper">
+                  <input type="text" id="qr-name-input" class="form-control" placeholder="ชื่อสินค้าจะขึ้นอัตโนมัติจาก Master_code" oninput="generateQrLabel()">
+                </div>
+              </div>
+              <div class="col-md-3 qr-item-only"><label class="form-label">Pallet No.</label><input type="text" id="qr-pallet-input" class="form-control" placeholder="เช่น 12/20" oninput="generateQrLabel()"></div>
+              <div class="col-md-3 qr-item-only"><label class="form-label">Lot Serial</label><input type="text" id="qr-lot-input" class="form-control" placeholder="เช่น 20261211" oninput="generateQrLabel()"></div>
+              <div class="col-md-3 qr-item-only"><label class="form-label">จำนวน (Qty)</label><input type="number" id="qr-qty-input" class="form-control" placeholder="เช่น 44" oninput="generateQrLabel()"></div>
+              <div class="col-md-3 qr-item-only">
+                <label class="form-label">หน่วยนับ (Unit)</label>
+                <select id="qr-unit-input" class="form-select unit-dropdown" onchange="generateQrLabel()">
+                  <option value="Kg">Kg</option>
+                  <option value="Cartons">Cartons</option>
+                  <option value="Carton">Carton</option>
+                  <option value="Pack">Pack</option>
+                  <option value="pcs">pcs</option>
+                  <option value="pc">pc</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <button type="button" class="btn btn-dark btn-lg w-100 fw-bold" onclick="printQrLabel()">
+                  <i class="fas fa-print"></i> สั่งพิมพ์ป้าย (A6 แนวนอน)
+                </button>
+              </div>
             </div>
             <div id="qr-preview-container">
               <div class="qr-label-box" id="qr-preview-box">
                 <div style="width: 60%; padding-right: 8px;">
                   <div class="fw-bold text-success" style="font-size: 13px;">PERFECT EARTH - WAREHOUSE</div>
                   <hr style="border-top: 1.5px solid #000; margin: 6px 0;">
-                  <div id="lbl-title" class="fw-bold text-dark" style="font-size: 22px;">-</div>
-                  <div id="lbl-name" class="mt-1 fw-bold text-muted" style="font-size: 13px;">กรอกข้อมูลด้านบนเพื่อสร้างป้ายอัตโนมัติ</div>
+                  <div id="lbl-title" class="fw-bold text-dark" style="font-size: 22px;">SCAN ME</div>
+                  <div id="lbl-name" class="mt-1 fw-bold text-muted" style="font-size: 13px;">-</div>
                   <div id="lbl-meta" class="mt-2 pt-1 border-top" style="font-size: 13px;">
                     <div><strong>Pallet No.:</strong> -</div>
                     <div><strong>Lot Serial:</strong> -</div>
@@ -815,12 +869,6 @@
       document.getElementById('in-name-wrapper').innerHTML = `<input type="text" id="in-name" class="form-control bg-light" placeholder="ชื่อสินค้าจะขึ้นอัตโนมัติจาก Master_code" required>`;
       checkLocationOccupied();
       document.getElementById('in-location').focus();
-    }
-
-    function clearOutboundSearch() {
-      document.getElementById('out-search').value = '';
-      searchOutboundStock();
-      document.getElementById('out-search').focus();
     }
 
     function clearDashSearch() {
@@ -1268,8 +1316,9 @@
           if (res.success && res.data) {
             applyServerState(res.data);
             document.getElementById('form-outbound').reset();
-            document.getElementById('out-po').value = '-';
-            document.getElementById('out-container').value = '-';
+            ['out-location', 'out-pallet', 'out-lot', 'out-po', 'out-container', 'out-code', 'out-name', 'out-unit'].forEach(id => {
+              document.getElementById(id).value = '-';
+            });
             document.getElementById('out-max-qty').textContent = '0';
             document.getElementById('out-search').focus();
           }
@@ -1443,11 +1492,11 @@
       const targetKey = normCode(codeEl.value);
       const matches = targetKey ? MASTER_LIST.filter(m => normCode(m.code) === targetKey) : [];
       if (matches.length === 1) {
-        wrapper.innerHTML = `<input type="text" id="qr-name-input" class="form-control" value="${escapeAttr(matches[0].name)}" oninput="generateQrLabel()">`;
+        wrapper.innerHTML = `<input type="text" id="qr-name-input" class="form-control" placeholder="ชื่อสินค้าจะขึ้นอัตโนมัติจาก Master_code" value="${escapeAttr(matches[0].name)}" oninput="generateQrLabel()">`;
         if (qrUnitEl && matches[0].unit) setUnitValue(qrUnitEl, matches[0].unit);
       } else {
         const currentVal = document.getElementById('qr-name-input') ? document.getElementById('qr-name-input').value : '';
-        wrapper.innerHTML = `<input type="text" id="qr-name-input" class="form-control" value="${escapeAttr(currentVal)}" oninput="generateQrLabel()">`;
+        wrapper.innerHTML = `<input type="text" id="qr-name-input" class="form-control" placeholder="ชื่อสินค้าจะขึ้นอัตโนมัติจาก Master_code" value="${escapeAttr(currentVal)}" oninput="generateQrLabel()">`;
       }
       generateQrLabel();
     }
@@ -1472,7 +1521,9 @@
       }
       const qrContainer = document.getElementById('qrcode-canvas');
       qrContainer.innerHTML = '';
-      new QRCode(qrContainer, { text: qrPayload, width: 145, height: 145, correctLevel: QRCode.CorrectLevel.M });
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(qrContainer, { text: qrPayload, width: 145, height: 145, correctLevel: QRCode.CorrectLevel.M });
+      }
       document.getElementById('lbl-qr-text').textContent = qrPayload;
     }
 
