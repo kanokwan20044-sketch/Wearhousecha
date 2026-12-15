@@ -319,6 +319,44 @@
       font-size: 0.88rem;
       margin-bottom: 10px;
     }
+
+    #tab-outbound .out-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    #tab-outbound .out-search-col {
+      flex: 1 1 360px;
+      min-width: 240px;
+    }
+    #tab-outbound .out-size-col {
+      flex: 0 0 130px;
+    }
+    #tab-outbound .out-print-col {
+      flex: 0 0 250px;
+    }
+    #tab-outbound .out-fifo-table {
+      width: 100%;
+      table-layout: auto;
+      border-collapse: collapse;
+    }
+    #tab-outbound .out-fifo-table th,
+    #tab-outbound .out-fifo-table td {
+      padding: 8px 10px;
+      vertical-align: middle;
+    }
+    #tab-outbound .out-fifo-table th:nth-child(8),
+    #tab-outbound .out-fifo-table td:nth-child(8) {
+      width: 100%;
+      min-width: 180px;
+    }
+    #tab-outbound .out-fifo-table th:not(:nth-child(8)),
+    #tab-outbound .out-fifo-table td:not(:nth-child(8)) {
+      white-space: nowrap;
+    }
+
     .loc-occupied-box {
       background-color: #fef2f2;
       border: 1.5px solid #ef4444;
@@ -577,23 +615,22 @@
         <div class="tab-pane fade" id="tab-outbound">
           <div class="card-panel">
             <h5 class="section-title text-danger" style="border-color: #dc3545;"><i class="fas fa-arrow-circle-up"></i> เบิกจ่ายสินค้า (Outbound - FIFO)</h5>
-            <div class="row g-2 mb-2">
-              <div class="col-md-6">
-                <label class="form-label"><i class="fas fa-qrcode text-success"></i> สแกน / ค้นหาสินค้าที่ต้องการเบิก (รหัส, ชื่อสินค้า, Location, Lot, Pallet, PO หรือ Container)</label>
+            <div class="out-top-bar">
+              <div class="out-search-col">
+                <label class="form-label"><i class="fas fa-qrcode text-success"></i> สแกน / ค้นหาสินค้าที่ต้องการเบิก (รหัส, ชื่อ, Location, Lot, PO)</label>
                 <div class="input-group">
                   <input type="text" id="out-search" class="form-control" placeholder="สแกนรหัสสินค้า หรือ Location เช่น W01A0711, เลข PO..." oninput="searchOutboundStock()" onkeyup="searchOutboundStock()">
                   <button type="button" class="btn btn-qr-scan" onclick="scanToField('out-search')" title="สแกน QR / กล้อง"><i class="fas fa-qrcode"></i></button>
                 </div>
               </div>
-              <div class="col-md-2">
+              <div class="out-size-col">
                 <label class="form-label">ขนาดกระดาษ</label>
                 <select id="pick-paper-size" class="form-select">
                   <option value="A4">A4</option>
                   <option value="A6">A6</option>
                 </select>
               </div>
-              <div class="col-md-4">
-                <label class="form-label">&nbsp;</label>
+              <div class="out-print-col">
                 <button type="button" class="btn btn-dark btn-lg w-100 fw-bold" onclick="printPickList()">
                   <i class="fas fa-print"></i> พิมพ์ใบหยิบ (เฉพาะที่ติ๊กเลือก)
                 </button>
@@ -605,7 +642,7 @@
             </div>
 
             <div class="table-responsive mb-3">
-              <table class="table table-bordered table-sm">
+              <table class="table table-bordered table-sm out-fifo-table">
                 <thead class="table-warning">
                   <tr>
                     <th class="text-center"><input type="checkbox" id="pick-select-all" onchange="toggleAllPickChecks(this)"></th>
