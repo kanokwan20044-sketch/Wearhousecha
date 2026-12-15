@@ -26,20 +26,57 @@
       margin: 0;
     }
     .d-none { display: none !important; }
-    .container { width: 100%; max-width: 1140px; margin: 0 auto; padding-left: 15px; padding-right: 15px; }
-    .row { display: flex; flex-wrap: wrap; margin-left: -8px; margin-right: -8px; }
-    .row > [class*="col-"] { padding-left: 8px; padding-right: 8px; width: 100%; }
-    @media (min-width: 768px) {
-      .col-md-2 { width: 16.666%; }
-      .col-md-3 { width: 25%; }
-      .col-md-4 { width: 33.333%; }
-      .col-md-6 { width: 50%; }
-      .col-md-8 { width: 66.666%; }
-      .col-md-9 { width: 75%; }
+    .container { width: 100%; max-width: 1160px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      margin-left: -7px;
+      margin-right: -7px;
+    }
+    .row > [class*="col-"] {
+      padding-left: 7px;
+      padding-right: 7px;
+      min-width: 0;
+      width: 100%;
     }
     .col-6 { width: 50%; }
-    .g-2 { row-gap: 8px; }
-    .g-3 { row-gap: 12px; }
+    .col-12 { width: 100%; }
+
+    @media (min-width: 768px) {
+      .col-md-2 { width: 16.6666%; }
+      .col-md-3 { width: 25%; }
+      .col-md-4 { width: 33.3333%; }
+      .col-md-6 { width: 50%; }
+      .col-md-8 { width: 66.6666%; }
+      .col-md-9 { width: 75%; }
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 768px) {
+      .kpi-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+      }
+    }
+    .kpi-card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+      border-bottom: 4px solid #15803d;
+    }
+    .kpi-card.kpi-in { border-bottom-color: #16a34a; }
+    .kpi-card.kpi-out { border-bottom-color: #dc2626; }
+    .kpi-card.kpi-bal { border-bottom-color: #2563eb; }
+
+    .g-2 { row-gap: 10px; }
+    .g-3 { row-gap: 14px; }
     .mb-0 { margin-bottom: 0 !important; }
     .mb-1 { margin-bottom: 4px !important; }
     .mb-2 { margin-bottom: 8px !important; }
@@ -49,11 +86,11 @@
     .mt-2 { margin-top: 8px !important; }
     .mt-3 { margin-top: 12px !important; }
     .mt-4 { margin-top: 16px !important; }
-    .p-3 { padding: 12px !important; }
+    .p-3 { padding: 14px !important; }
     .py-2 { padding-top: 8px !important; padding-bottom: 8px !important; }
-    .py-3 { padding-top: 12px !important; padding-bottom: 12px !important; }
-    .pt-3 { padding-top: 12px !important; }
-    .pb-5 { padding-bottom: 40px !important; }
+    .py-3 { padding-top: 14px !important; padding-bottom: 14px !important; }
+    .pt-3 { padding-top: 14px !important; }
+    .pb-5 { padding-bottom: 44px !important; }
     .text-center { text-align: center !important; }
     .text-start { text-align: left !important; }
     .text-end { text-align: right !important; }
@@ -77,7 +114,7 @@
     .table-responsive { width: 100%; overflow-x: auto; }
     .table { width: 100%; border-collapse: collapse; }
     .table-bordered th, .table-bordered td { border: 1px solid #d1d5db; padding: 8px 10px; }
-    .table-sm th, .table-sm td { padding: 6px 8px; }
+    .table-sm th, .table-sm td { padding: 7px 9px; }
     .table-warning th { background-color: #fef3c7; color: #78350f; }
     .table-light th { background-color: #f3f4f6; color: #1f2937; }
     .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; color: #fff; }
@@ -126,15 +163,18 @@
       font-weight: 600;
       color: #1f2937;
       margin-bottom: 6px;
+      font-size: 0.95rem;
     }
     .form-control, .form-select {
       width: 100%;
+      min-width: 0;
       border-radius: 10px;
       padding: 10px 14px;
       border: 1.5px solid #d1d5db;
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-family: inherit;
       background: #fff;
+      height: 44px;
     }
     .form-control:focus, .form-select:focus {
       outline: none;
@@ -144,12 +184,17 @@
     .input-group {
       display: flex;
       align-items: stretch;
-      gap: 6px;
+      gap: 8px;
+      width: 100%;
     }
     .input-group > .form-control,
     .input-group > .form-select {
       flex: 1 1 auto;
       width: auto;
+    }
+    .input-group > .btn {
+      flex: 0 0 auto;
+      height: 44px;
     }
     .btn {
       display: inline-flex;
@@ -163,15 +208,16 @@
       cursor: pointer;
       border: 1px solid transparent;
       text-decoration: none;
+      white-space: nowrap;
     }
-    .btn-lg { padding: 12px 18px; font-size: 1.05rem; }
-    .btn-sm { padding: 6px 12px; font-size: 0.875rem; }
+    .btn-lg { height: 46px; padding: 10px 18px; font-size: 1rem; }
+    .btn-sm { height: 34px; padding: 6px 12px; font-size: 0.875rem; }
     .btn-success { background-color: #15803d; color: #fff; }
     .btn-danger { background-color: #dc2626; color: #fff; }
     .btn-primary { background-color: #2563eb; color: #fff; }
     .btn-dark { background-color: #1f2937; color: #fff; }
     .btn-warning { background-color: #facc15; color: #111827; }
-    .btn-outline-light { background: transparent; color: #fff; border-color: rgba(255,255,255,0.6); }
+    .btn-outline-light { background: transparent; color: #fff; border-color: rgba(255,255,255,0.65); }
     .btn-outline-warning { background: transparent; color: #fde047; border-color: #fde047; }
     .btn-outline-secondary { background: #fff; color: #374151; border-color: #d1d5db; }
     .btn-outline-success { background: #fff; color: #15803d; border-color: #15803d; }
@@ -193,6 +239,7 @@
     .align-items-center { align-items: center; }
     .flex-wrap { flex-wrap: wrap; }
     .gap-2 { gap: 8px; }
+
     .menu-bar {
       background: #ffffff;
       padding: 8px;
@@ -200,41 +247,47 @@
       box-shadow: 0 2px 8px rgba(0,0,0,0.06);
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 8px;
       justify-content: center;
       list-style: none;
-      margin: 0 0 16px 0;
+      margin: 0 0 14px 0;
+    }
+    @media (min-width: 992px) {
+      .menu-bar { flex-wrap: nowrap; }
+      .menu-bar .nav-link { font-size: 0.92rem; padding: 10px 12px; }
     }
     .menu-bar .nav-link {
       color: #374151;
       font-weight: 600;
-      font-size: 1rem;
+      font-size: 0.95rem;
       border-radius: 10px;
-      padding: 10px 18px;
+      padding: 10px 14px;
       border: 1px solid #e5e7eb;
       background: #f9fafb;
       cursor: pointer;
+      white-space: nowrap;
     }
     .menu-bar .nav-link.active {
       background-color: var(--pe-dark-green);
       color: #ffffff;
       border-color: var(--pe-dark-green);
     }
+
     .tab-pane { display: none; }
     .tab-pane.active.show { display: block; }
     .card-panel {
       background: #ffffff;
       border-radius: 16px;
       box-shadow: 0 4px 14px rgba(0,0,0,0.05);
-      padding: 1.5rem;
-      margin-bottom: 1.2rem;
+      padding: 1.4rem 1.5rem;
+      margin-bottom: 1.1rem;
     }
     .section-title {
       font-weight: 700;
       color: var(--pe-dark-green);
       border-left: 5px solid var(--pe-green);
       padding-left: 12px;
-      margin-bottom: 1.2rem;
+      margin-bottom: 1.1rem;
     }
     .loc-occupied-box {
       background-color: #fef2f2;
@@ -444,7 +497,7 @@
                     <button type="button" class="btn btn-outline-success" onclick="scanToField('in-code')" title="สแกนด้วยกล้อง"><i class="fas fa-camera"></i></button>
                   </div>
                 </div>
-                <div class="col-md-12">
+                <div class="col-12">
                   <label class="form-label">ชื่อสินค้า (Product Name)</label>
                   <div id="in-name-wrapper">
                     <input type="text" id="in-name" class="form-control bg-light" placeholder="ชื่อสินค้าจะขึ้นอัตโนมัติจาก Master_code" required>
@@ -481,7 +534,7 @@
                     <option value="pc">pc</option>
                   </select>
                 </div>
-                <div class="col-12 mt-4">
+                <div class="col-12 mt-3">
                   <button type="submit" id="btn-submit-inbound" class="btn btn-success btn-lg w-100 fw-bold" style="background-color: var(--pe-dark-green);">
                     <i class="fas fa-save"></i>บันทึกนำเข้าสินค้า
                   </button>
@@ -512,7 +565,7 @@
               </div>
               <div class="col-md-4">
                 <label class="form-label">&nbsp;</label>
-                <button type="button" class="btn btn-dark w-100 fw-bold" onclick="printPickList()">
+                <button type="button" class="btn btn-dark btn-lg w-100 fw-bold" onclick="printPickList()">
                   <i class="fas fa-print"></i> พิมพ์ใบหยิบ (เฉพาะที่ติ๊กเลือก)
                 </button>
               </div>
@@ -584,11 +637,11 @@
             </div>
             <div class="audit-tip-box mb-4"><b>คำแนะนำ:</b> สแกนตำแหน่ง Location รหัสสินค้า เลขพาเลท เลขล็อต เลข PO หรือเลือกช่วงวันที่เพื่อดูยอดรับเข้า–เบิกออก</div>
             <div id="audit-result-section" class="d-none">
-              <div class="row g-2 mb-3">
-                <div class="col-6 col-md-3"><div class="p-3 rounded border bg-light"><div class="small text-muted">จำนวนรายการ</div><div class="fw-bold" id="audit-stat-rows">0</div></div></div>
-                <div class="col-6 col-md-3"><div class="p-3 rounded border bg-light"><div class="small text-muted">รับเข้ารวม</div><div class="fw-bold text-success" id="audit-stat-in">0</div></div></div>
-                <div class="col-6 col-md-3"><div class="p-3 rounded border bg-light"><div class="small text-muted">เบิกออกรวม</div><div class="fw-bold text-danger" id="audit-stat-out">0</div></div></div>
-                <div class="col-6 col-md-3"><div class="p-3 rounded border bg-light"><div class="small text-muted">คงเหลือสุทธิ</div><div class="fw-bold text-primary" id="audit-stat-bal">0</div></div></div>
+              <div class="kpi-grid mb-3">
+                <div class="kpi-card"><div class="text-muted small">จำนวนรายการ</div><div class="fw-bold" style="font-size:1.35rem;" id="audit-stat-rows">0</div></div>
+                <div class="kpi-card kpi-in"><div class="text-muted small">รับเข้ารวม</div><div class="fw-bold text-success" style="font-size:1.35rem;" id="audit-stat-in">0</div></div>
+                <div class="kpi-card kpi-out"><div class="text-muted small">เบิกออกรวม</div><div class="fw-bold text-danger" style="font-size:1.35rem;" id="audit-stat-out">0</div></div>
+                <div class="kpi-card kpi-bal"><div class="text-muted small">คงเหลือสุทธิ</div><div class="fw-bold text-primary" style="font-size:1.35rem;" id="audit-stat-bal">0</div></div>
               </div>
               <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
                 <h6 class="fw-bold mb-0">ตารางยอดตรวจนับ</h6>
@@ -612,12 +665,25 @@
         </div>
 
         <div class="tab-pane fade" id="tab-dashboard">
-          <div class="row g-2 mb-3">
-            <div class="col-6 col-md-3"><div class="p-3 bg-white rounded-3 shadow-sm"><div class="text-muted small">พิกัดคงเหลือจริง</div><h4 class="fw-bold mb-0" id="stat-sku">0</h4></div></div>
-            <div class="col-6 col-md-3"><div class="p-3 bg-white rounded-3 shadow-sm"><div class="text-muted small">รับเข้าทั้งหมด</div><h4 class="fw-bold text-success mb-0" id="stat-in-qty">0</h4></div></div>
-            <div class="col-6 col-md-3"><div class="p-3 bg-white rounded-3 shadow-sm"><div class="text-muted small">เบิกออกทั้งหมด</div><h4 class="fw-bold text-danger mb-0" id="stat-out-qty">0</h4></div></div>
-            <div class="col-6 col-md-3"><div class="p-3 bg-white rounded-3 shadow-sm"><div class="text-muted small">คงเหลือสุทธิ</div><h4 class="fw-bold text-primary mb-0" id="stat-total-qty">0</h4></div></div>
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="text-muted small">พิกัดคงเหลือจริง (Active)</div>
+              <h4 class="fw-bold mb-0 mt-1" id="stat-sku">0</h4>
+            </div>
+            <div class="kpi-card kpi-in">
+              <div class="text-muted small"><i class="fas fa-arrow-down text-success"></i> รับเข้าทั้งหมด</div>
+              <h4 class="fw-bold text-success mb-0 mt-1" id="stat-in-qty">0</h4>
+            </div>
+            <div class="kpi-card kpi-out">
+              <div class="text-muted small"><i class="fas fa-arrow-up text-danger"></i> เบิกออกทั้งหมด</div>
+              <h4 class="fw-bold text-danger mb-0 mt-1" id="stat-out-qty">0</h4>
+            </div>
+            <div class="kpi-card kpi-bal">
+              <div class="text-muted small"><i class="fas fa-boxes text-primary"></i> คงเหลือสุทธิ</div>
+              <h4 class="fw-bold text-primary mb-0 mt-1" id="stat-total-qty">0</h4>
+            </div>
           </div>
+
           <div class="card-panel py-3">
             <div class="row g-2">
               <div class="col-md-8">
@@ -629,14 +695,16 @@
               </div>
               <div class="col-md-4">
                 <label class="form-label">&nbsp;</label>
-                <button type="button" id="btn-archive-closed" class="btn btn-outline-secondary w-100 fw-bold" onclick="handleArchiveClosedItems()"><i class="fas fa-archive"></i> ย้ายรายการที่ปิดยอดแล้วไป Archive</button>
+                <button type="button" id="btn-archive-closed" class="btn btn-outline-secondary btn-lg w-100 fw-bold" onclick="handleArchiveClosedItems()"><i class="fas fa-archive"></i> ย้ายรายการที่ปิดยอดแล้วไป Archive</button>
               </div>
             </div>
           </div>
+
           <div class="card-panel">
             <h5 class="section-title mb-3">ยอดคงเหลือแยกตามสินค้า Lot Serial และหน่วย</h5>
             <div class="table-responsive"><table class="table dash-table mb-0"><thead><tr><th>รหัสสินค้า</th><th>ชื่อสินค้า</th><th>Lot Serial</th><th class="text-end">รับเข้า</th><th class="text-end">เบิกออก</th><th class="text-end">คงเหลือ</th><th>หน่วย</th></tr></thead><tbody id="dash-lot-summary-body"></tbody></table></div>
           </div>
+
           <div class="card-panel">
             <h5 class="section-title mb-3">ล็อกพิกัดที่มีสินค้าคงเหลืออยู่จริง (Active Locations)</h5>
             <div class="table-responsive"><table class="table dash-table mb-0"><thead><tr><th>พิกัด (Location)</th><th>รหัสสินค้า</th><th>ชื่อสินค้า</th><th>Pallet No.</th><th>ล็อต (Lot)</th><th>PO No.</th><th>Container</th><th class="text-end">คงเหลือ</th><th>หน่วย</th></tr></thead><tbody id="dash-active-loc-body"></tbody></table></div>
