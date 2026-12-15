@@ -568,7 +568,7 @@
                 <div class="col-12">
                   <label class="form-label">ชื่อสินค้า (Product Name)</label>
                   <div id="in-name-wrapper">
-                    <input type="text" id="in-name" class="form-control bg-light" placeholder="ชื่อสินค้าจะขึ้นอัตโนมัติจาก Master_code" required>
+                    <input type="text" id="in-name" class="form-control bg-light" placeholder="ชื่อสินค้าจะขึ้นอัตโนมัติจาก Master_code" oninput="handleInboundNameInput()" onchange="handleInboundNameInput()" required>
                   </div>
                 </div>
                 <div class="col-md-6">
@@ -808,7 +808,7 @@
               <div class="col-md-4">
                 <label class="form-label">ชื่อสินค้า / รายละเอียด</label>
                 <div id="qr-name-wrapper">
-                  <input type="text" id="qr-name-input" class="form-control" placeholder="ชื่อสินค้าจะขึ้นอัตโนมัติจาก Master_code" oninput="generateQrLabel()">
+                  <input type="text" id="qr-name-input" class="form-control" placeholder="ชื่อสินค้าจะขึ้นอัตโนมัติจาก Master_code" oninput="handleQrNameInput()" onchange="handleQrNameInput()">
                 </div>
               </div>
               <div class="col-md-3 qr-item-only"><label class="form-label">Pallet No.</label><input type="text" id="qr-pallet-input" class="form-control" placeholder="เช่น 12/20" oninput="generateQrLabel()"></div>
@@ -913,7 +913,7 @@
 
     function clearInboundForm() {
       document.getElementById('form-inbound').reset();
-      document.getElementById('in-name-wrapper').innerHTML = `<input type="text" id="in-name" class="form-control bg-light" placeholder="ชื่อสินค้าจะขึ้นอัตโนมัติจาก Master_code" required>`;
+      document.getElementById('in-name-wrapper').innerHTML = `<input type="text" id="in-name" class="form-control bg-light" placeholder="ชื่อสินค้าจะขึ้นอัตโนมัติจาก Master_code" oninput="handleInboundNameInput()" onchange="handleInboundNameInput()" required>`;
       checkLocationOccupied();
       document.getElementById('in-location').focus();
     }
@@ -1159,6 +1159,40 @@
       });
     }
 
+    function findMasterMatch(codeVal, nameVal) {
+      const codeKey = normCode(codeVal);
+      const nameKey = String(nameVal || '').trim().toLowerCase();
+
+      if (codeKey && nameKey) {
+        const exactMatch = MASTER_LIST.find(m =>
+          normCode(m.code) === codeKey &&
+          String(m.name || '').trim().toLowerCase() === nameKey
+        );
+        if (exactMatch) return exactMatch;
+      }
+
+      if (codeKey) {
+        const codeMatches = MASTER_LIST.filter(m => normCode(m.code) === codeKey);
+        if (codeMatches.length === 1) return codeMatches[0];
+        if (codeMatches.length > 1 && nameKey) {
+          const partialName = codeMatches.find(m =>
+            String(m.name || '').trim().toLowerCase().includes(nameKey)
+          );
+          if (partialName) return partialName;
+        }
+        if (codeMatches.length > 0) return codeMatches[0];
+      }
+
+      if (nameKey) {
+        const nameMatches = MASTER_LIST.filter(m =>
+          String(m.name || '').trim().toLowerCase() === nameKey
+        );
+        if (nameMatches.length > 0) return nameMatches[0];
+      }
+
+      return null;
+    }
+
     function checkLocationOccupied() {
       const locInput = document.getElementById('in-location');
       const alertBox = document.getElementById('in-location-alert');
@@ -1202,33 +1236,55 @@
       }
     }
 
+    function handleInboundNameInput() {
+      const codeEl = document.getElementById('in-code');
+      const nameEl = document.getElementById('in-name');
+      const unitEl = document.getElementById('in-unit');
+      if (!nameEl) return;
+
+      const matched = findMasterMatch(codeEl ? codeEl.value : '', nameEl.value);
+      if (matched) {
+        if (codeEl && !codeEl.value.trim()) codeEl.value = matched.code;
+        if (matched.unit && unitEl) setUnitValue(unitEl, matched.unit);
+      }
+    }
+
     function autoFillMaster(prefix) {
       const codeEl = document.getElementById(`${prefix}-code`);
       const wrapper = document.getElementById('in-name-wrapper');
       const unitEl = document.getElementById(`${prefix}-unit`);
       if (!codeEl || !wrapper) return;
+
       const targetKey = normCode(codeEl.value);
       if (!targetKey) {
-        wrapper.innerHTML = `<input type="text" id="in-name" class="form-control bg-light" placeholder="ชื่อสินค้าจะขึ้นอัตโนมัติจาก Master_code" required>`;
+        wrapper.innerHTML = `<input type="text" id="in-name" class="form-control bg-light" placeholder="ชื่อสินค้าจะขึ้นอัตโนมัติจาก Master_code" oninput="handleInboundNameInput()" onchange="handleInboundNameInput()" required>`;
         return;
       }
+
       const matches = MASTER_LIST.filter(m => normCode(m.code) === targetKey);
       if (matches.length === 1) {
-        wrapper.innerHTML = `<input type="text" id="in-name" class="form-control bg-light" value="${escapeAttr(matches[0].name)}" required>`;
+        wrapper.innerHTML = `<input type="text" id="in-name" class="form-control bg-light" value="${escapeAttr(matches[0].name)}" oninput="handleInboundNameInput()" onchange="handleInboundNameInput()" required>`;
         if (unitEl && matches[0].unit) setUnitValue(unitEl, matches[0].unit);
       } else if (matches.length > 1) {
-        const options = matches.map(m => `<option value="${escapeAttr(m.name)}" data-unit="${escapeAttr(m.unit)}">${m.name}</option>`).join('');
+        const options = matches.map(m =>
+          `<option value="${escapeAttr(m.name)}" data-unit="${escapeAttr(m.unit || '')}">${m.name}</option>`
+        ).join('');
         wrapper.innerHTML = `<select id="in-name" class="form-select" onchange="updateUnitFromSelect(this)" required>${options}</select>`;
         if (unitEl && matches[0].unit) setUnitValue(unitEl, matches[0].unit);
       } else {
         const prevInput = document.getElementById('in-name');
         const prevVal = prevInput ? prevInput.value : '';
-        wrapper.innerHTML = `<input type="text" id="in-name" class="form-control bg-light" value="${escapeAttr(prevVal)}" placeholder="ชื่อสินค้าจะขึ้นอัตโนมัติจาก Master_code" required>`;
+        wrapper.innerHTML = `<input type="text" id="in-name" class="form-control bg-light" value="${escapeAttr(prevVal)}" placeholder="ชื่อสินค้าจะขึ้นอัตโนมัติจาก Master_code" oninput="handleInboundNameInput()" onchange="handleInboundNameInput()" required>`;
+        const matchedByName = findMasterMatch('', prevVal);
+        if (matchedByName && matchedByName.unit && unitEl) {
+          setUnitValue(unitEl, matchedByName.unit);
+        }
       }
     }
 
     function updateUnitFromSelect(selectEl) {
-      const unit = selectEl.options[selectEl.selectedIndex].getAttribute('data-unit');
+      const selectedOpt = selectEl.options[selectEl.selectedIndex];
+      const unit = selectedOpt ? selectedOpt.getAttribute('data-unit') : '';
       const unitEl = document.getElementById('in-unit');
       if (unit && unitEl) setUnitValue(unitEl, unit);
     }
@@ -1577,20 +1633,47 @@
       document.querySelectorAll('.qr-item-only').forEach(el => { el.style.display = (type === 'ITEM') ? 'block' : 'none'; });
     }
 
+    function handleQrNameInput() {
+      const codeEl = document.getElementById('qr-code-input');
+      const nameEl = document.getElementById('qr-name-input');
+      const qrUnitEl = document.getElementById('qr-unit-input');
+      if (!codeEl || !nameEl) return;
+
+      const matched = findMasterMatch(codeEl.value, nameEl.value);
+      if (matched) {
+        if (!codeEl.value.trim()) codeEl.value = matched.code;
+        if (matched.unit && qrUnitEl) setUnitValue(qrUnitEl, matched.unit);
+      }
+      generateQrLabel();
+    }
+
     function handleQrCodeInput() {
       const codeEl = document.getElementById('qr-code-input');
       const wrapper = document.getElementById('qr-name-wrapper');
       const qrUnitEl = document.getElementById('qr-unit-input');
       if (!codeEl || !wrapper) return;
+
       const targetKey = normCode(codeEl.value);
       const matches = targetKey ? MASTER_LIST.filter(m => normCode(m.code) === targetKey) : [];
+
       if (matches.length === 1) {
-        wrapper.innerHTML = `<input type="text" id="qr-name-input" class="form-control" placeholder="ชื่อสินค้าจะขึ้นอัตโนมัติจาก Master_code" value="${escapeAttr(matches[0].name)}" oninput="generateQrLabel()">`;
+        wrapper.innerHTML = `<input type="text" id="qr-name-input" class="form-control" placeholder="ชื่อสินค้าจะขึ้นอัตโนมัติจาก Master_code" value="${escapeAttr(matches[0].name)}" oninput="handleQrNameInput()" onchange="handleQrNameInput()">`;
+        if (qrUnitEl && matches[0].unit) setUnitValue(qrUnitEl, matches[0].unit);
+      } else if (matches.length > 1) {
+        const options = matches.map(m =>
+          `<option value="${escapeAttr(m.name)}" data-unit="${escapeAttr(m.unit || '')}">${m.name}</option>`
+        ).join('');
+        wrapper.innerHTML = `<select id="qr-name-input" class="form-select" onchange="handleQrNameInput()">${options}</select>`;
         if (qrUnitEl && matches[0].unit) setUnitValue(qrUnitEl, matches[0].unit);
       } else {
         const currentVal = document.getElementById('qr-name-input') ? document.getElementById('qr-name-input').value : '';
-        wrapper.innerHTML = `<input type="text" id="qr-name-input" class="form-control" placeholder="ชื่อสินค้าจะขึ้นอัตโนมัติจาก Master_code" value="${escapeAttr(currentVal)}" oninput="generateQrLabel()">`;
+        wrapper.innerHTML = `<input type="text" id="qr-name-input" class="form-control" placeholder="ชื่อสินค้าจะขึ้นอัตโนมัติจาก Master_code" value="${escapeAttr(currentVal)}" oninput="handleQrNameInput()" onchange="handleQrNameInput()">`;
+        const matchedByName = findMasterMatch('', currentVal);
+        if (matchedByName && matchedByName.unit && qrUnitEl) {
+          setUnitValue(qrUnitEl, matchedByName.unit);
+        }
       }
+
       generateQrLabel();
     }
 
