@@ -328,14 +328,14 @@
       margin-bottom: 10px;
     }
     #tab-outbound .out-search-col {
-      flex: 1 1 360px;
+      flex: 1 1 340px;
       min-width: 240px;
     }
     #tab-outbound .out-size-col {
-      flex: 0 0 130px;
+      flex: 0 0 120px;
     }
     #tab-outbound .out-print-col {
-      flex: 0 0 250px;
+      flex: 0 0 270px;
     }
     #tab-outbound .out-fifo-table {
       width: 100%;
@@ -614,7 +614,12 @@
 
         <div class="tab-pane fade" id="tab-outbound">
           <div class="card-panel">
-            <h5 class="section-title text-danger" style="border-color: #dc3545;"><i class="fas fa-arrow-circle-up"></i> เบิกจ่ายสินค้า (Outbound - FIFO)</h5>
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+              <h5 class="section-title text-danger mb-0" style="border-color: #dc3545;"><i class="fas fa-arrow-circle-up"></i> เบิกจ่ายสินค้า (Outbound - FIFO)</h5>
+              <button type="button" class="btn btn-sm btn-outline-secondary" onclick="clearOutboundForm()">
+                <i class="fas fa-eraser"></i> ล้างค่าฟอร์มเบิก
+              </button>
+            </div>
             <div class="out-top-bar">
               <div class="out-search-col">
                 <label class="form-label"><i class="fas fa-qrcode text-success"></i> สแกน / ค้นหาสินค้าที่ต้องการเบิก (รหัส, ชื่อ, Location, Lot, PO)</label>
@@ -631,8 +636,8 @@
                 </select>
               </div>
               <div class="out-print-col">
-                <button type="button" class="btn btn-dark btn-lg w-100 fw-bold" onclick="printPickList()">
-                  <i class="fas fa-print"></i> พิมพ์ใบหยิบ (เฉพาะที่ติ๊กเลือก)
+                <button type="button" id="btn-print-pick" class="btn btn-dark btn-lg w-100 fw-bold" onclick="printPickList()">
+                  <i class="fas fa-print"></i> พิมพ์ใบหยิบ (เลือกไว้ 0 รายการ)
                 </button>
               </div>
             </div>
@@ -673,8 +678,9 @@
                 <div class="col-md-8"><label class="form-label small">ชื่อสินค้า</label><input type="text" id="out-name" class="form-control bg-light" value="-" readonly required></div>
                 <div class="col-md-6">
                   <label class="form-label text-danger">จำนวนที่เบิกออก *</label>
-                  <input type="number" id="out-qty" class="form-control border-danger" min="0.01" step="any" required>
+                  <input type="number" id="out-qty" class="form-control border-danger" min="0.01" step="any" oninput="checkOutboundQtyWarning()" required>
                   <small class="text-muted">ยอดคงเหลือสูงสุด: <span id="out-max-qty" class="fw-bold text-danger">0</span></small>
+                  <div id="out-qty-alert" class="alert alert-danger py-2 small mt-2 d-none"></div>
                 </div>
                 <div class="col-md-6"><label class="form-label">หน่วยนับ (Unit)</label><input type="text" id="out-unit" class="form-control bg-light" value="-" readonly></div>
                 <div class="col-12 mt-3">
@@ -715,7 +721,10 @@
               </div>
               <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
                 <h6 class="fw-bold mb-0">ตารางยอดตรวจนับ</h6>
-                <button type="button" class="btn btn-sm btn-dark fw-bold" onclick="printAuditSheet()"><i class="fas fa-print"></i> พิมพ์ใบตรวจนับ (แนวนอน)</button>
+                <div class="d-flex gap-2 flex-wrap">
+                  <button type="button" class="btn btn-sm btn-dark fw-bold" onclick="printAuditSheet()"><i class="fas fa-print"></i> พิมพ์ใบตรวจนับ (แนวนอน)</button>
+                  <button type="button" class="btn btn-sm btn-outline-secondary fw-bold" onclick="hideAuditResults()"><i class="fas fa-eye-slash"></i> ซ่อนผลลัพธ์</button>
+                </div>
               </div>
               <div class="table-responsive mb-4">
                 <table class="table dash-table border">
@@ -878,6 +887,7 @@
     let SUMMARY_DATA = { totalIn: 0, totalOut: 0, totalBalance: 0 };
     let targetScanInputId = null;
     let lastAuditRows = [];
+    let currentOutMaxQty = 0;
     let isLocationOccupied = false;
     let isSubmittingInbound = false;
     let isSubmittingOutbound = false;
@@ -906,6 +916,43 @@
       document.getElementById('in-name-wrapper').innerHTML = `<input type="text" id="in-name" class="form-control bg-light" placeholder="ชื่อสินค้าจะขึ้นอัตโนมัติจาก Master_code" required>`;
       checkLocationOccupied();
       document.getElementById('in-location').focus();
+    }
+
+    function clearOutboundForm() {
+      document.getElementById('form-outbound').reset();
+      ['out-location', 'out-pallet', 'out-lot', 'out-po', 'out-container', 'out-code', 'out-name', 'out-unit'].forEach(id => {
+        document.getElementById(id).value = '-';
+      });
+      currentOutMaxQty = 0;
+      document.getElementById('out-max-qty').textContent = '0';
+      document.getElementById('out-qty-alert').classList.add('d-none');
+      document.getElementById('out-qty-alert').textContent = '';
+      document.querySelectorAll('#out-fifo-list tr').forEach(tr => tr.classList.remove('selected-row-out'));
+    }
+
+    function hideAuditResults() {
+      document.getElementById('audit-result-section').classList.add('d-none');
+      lastAuditRows = [];
+    }
+
+    function updatePickCountButton() {
+      const btn = document.getElementById('btn-print-pick');
+      const count = document.querySelectorAll('.pick-item-check:checked').length;
+      if (btn) btn.innerHTML = `<i class="fas fa-print"></i> พิมพ์ใบหยิบ (เลือกไว้ ${count} รายการ)`;
+    }
+
+    function checkOutboundQtyWarning() {
+      const qtyVal = Number(document.getElementById('out-qty').value || 0);
+      const alertEl = document.getElementById('out-qty-alert');
+      if (!alertEl) return false;
+      if (currentOutMaxQty > 0 && qtyVal > currentOutMaxQty) {
+        alertEl.textContent = `จำนวนที่เบิกออก (${qtyVal.toLocaleString()}) เกินยอดคงเหลือสูงสุด (${currentOutMaxQty.toLocaleString()}) ค่ะ`;
+        alertEl.classList.remove('d-none');
+        return true;
+      }
+      alertEl.classList.add('d-none');
+      alertEl.textContent = '';
+      return false;
     }
 
     function clearDashSearch() {
@@ -942,6 +989,7 @@
       closeCameraScanner();
       if (sessionStorage.getItem('wh_logged_in') === 'true') showMainApp();
       generateQrLabel();
+      updatePickCountButton();
     };
 
     function togglePasswordVisibility() {
@@ -1257,6 +1305,7 @@
       tbody.innerHTML = '';
       if (!kw) {
         tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-3">สแกนหรือพิมพ์รหัสสินค้า, ชื่อสินค้า, Location หรือเลข PO ด้านบนเพื่อค้นหาสต็อกคงเหลือ</td></tr>';
+        updatePickCountButton();
         return;
       }
       const matches = STOCK_DATA.filter(s =>
@@ -1273,6 +1322,7 @@
 
       if (matches.length === 0) {
         tbody.innerHTML = '<tr><td colspan="9" class="text-center text-danger py-3">ไม่พบสินค้าคงเหลือในคลัง</td></tr>';
+        updatePickCountButton();
         return;
       }
       matches.forEach((item, idx) => {
@@ -1282,7 +1332,7 @@
         const contVal = dashOrVal(item.containerNo);
         tbody.innerHTML += `
           <tr>
-            <td class="text-center"><input type="checkbox" class="pick-item-check" data-item='${itemJson}' ${idx === 0 ? 'checked' : ''}></td>
+            <td class="text-center"><input type="checkbox" class="pick-item-check" data-item='${itemJson}' onchange="updatePickCountButton()" ${idx === 0 ? 'checked' : ''}></td>
             <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger fw-bold out-select-btn" onclick='selectOutboundItem(${itemJson}, this)'>เลือก</button></td>
             <td class="lot-text">${dashOrVal(item.lotSerial)} ${fifoBadge}</td>
             <td><span class="loc-pill">${dashOrVal(item.location)}</span></td>
@@ -1294,10 +1344,12 @@
           </tr>
         `;
       });
+      updatePickCountButton();
     }
 
     function toggleAllPickChecks(masterCb) {
       document.querySelectorAll('.pick-item-check').forEach(cb => { cb.checked = masterCb.checked; });
+      updatePickCountButton();
     }
 
     function selectOutboundItem(item, btnEl) {
@@ -1310,6 +1362,7 @@
           if (cb) cb.checked = true;
         }
       }
+      updatePickCountButton();
       document.getElementById('out-location').value = dashOrVal(item.location);
       document.getElementById('out-pallet').value = dashOrVal(item.palletNo);
       document.getElementById('out-lot').value = dashOrVal(item.lotSerial);
@@ -1318,15 +1371,22 @@
       document.getElementById('out-code').value = dashOrVal(item.itemCode);
       document.getElementById('out-name').value = dashOrVal(item.productName);
       document.getElementById('out-unit').value = dashOrVal(item.unit);
-      document.getElementById('out-max-qty').textContent = `${Number(item.balance).toLocaleString()} ${dashOrVal(item.unit)}`;
+      currentOutMaxQty = Number(item.balance || 0);
+      document.getElementById('out-max-qty').textContent = `${currentOutMaxQty.toLocaleString()} ${dashOrVal(item.unit)}`;
       document.getElementById('out-qty').max = item.balance;
       document.getElementById('out-qty').value = item.balance;
+      checkOutboundQtyWarning();
       document.getElementById('out-qty').focus();
     }
 
     function submitOutbound(e) {
       e.preventDefault();
       if (isSubmittingOutbound) return;
+      if (checkOutboundQtyWarning()) {
+        alert(`จำนวนที่เบิกออกเกินยอดคงเหลือสูงสุด (${currentOutMaxQty.toLocaleString()}) ค่ะ กรุณาปรับจำนวนก่อนยืนยัน`);
+        document.getElementById('out-qty').focus();
+        return;
+      }
       const btn = document.getElementById('btn-submit-outbound');
       const origHtml = btn.innerHTML;
       isSubmittingOutbound = true;
@@ -1352,11 +1412,7 @@
           alert(res.message);
           if (res.success && res.data) {
             applyServerState(res.data);
-            document.getElementById('form-outbound').reset();
-            ['out-location', 'out-pallet', 'out-lot', 'out-po', 'out-container', 'out-code', 'out-name', 'out-unit'].forEach(id => {
-              document.getElementById(id).value = '-';
-            });
-            document.getElementById('out-max-qty').textContent = '0';
+            clearOutboundForm();
             document.getElementById('out-search').focus();
           }
         })
