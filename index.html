@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Perfect Earth - Warehouse Management System</title>
-  <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="https://unpkg.com/html5-qrcode"></script>
+  <link href="[https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@300;400;500;600;700&display=swap](https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@300;400;500;600;700&display=swap)" rel="stylesheet">
+  <link href="[https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css](https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css)" rel="stylesheet">
+  <link rel="stylesheet" href="[https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css](https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css)">
+  <script src="[https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js](https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js)"></script>
+  <script src="[https://unpkg.com/html5-qrcode](https://unpkg.com/html5-qrcode)"></script>
 
   <style>
     :root {
@@ -203,8 +203,8 @@
         background: #fff;
       }
       @page {
-        size: auto;
-        margin: 8mm;
+        size: landscape;
+        margin: 6mm;
       }
     }
     .qr-label-box {
@@ -223,7 +223,6 @@
 </head>
 <body>
 
-  <!-- ================= LOGIN SCREEN ================= -->
   <div id="login-screen">
     <div class="login-card text-center">
       <div class="brand-badge">
@@ -235,7 +234,7 @@
       <form onsubmit="handleLogin(event)">
         <div class="mb-3 text-start">
           <label class="form-label">ชื่อผู้ใช้งาน (Username)</label>
-          <input type="text" id="login-user" class="form-control" placeholder="กรอกชื่อผู้ใช้งาน" required>
+          <input type="text" id="login-user" class="form-control" placeholder="กรอกชื่อผู้ใช้งาน (chacha)" required>
         </div>
         <div class="mb-4 text-start">
           <label class="form-label">รหัสผ่าน (Password)</label>
@@ -254,7 +253,6 @@
     </div>
   </div>
 
-  <!-- ================= MAIN APP ================= -->
   <div id="main-app" class="d-none">
     <div class="header-banner mb-3">
       <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
@@ -262,11 +260,14 @@
           <div class="fw-bold fs-5"><i class="fas fa-leaf text-warning me-2"></i>PERFECT EARTH</div>
           <div class="small text-white-50">ระบบบริหารจัดการคลังสินค้า (WH_chacha) • คลังสินค้าหลัก</div>
         </div>
-        <div class="d-flex gap-2">
-          <button class="btn btn-sm btn-outline-light" onclick="loadData()">
+        <div class="d-flex gap-2 flex-wrap">
+          <button type="button" id="btn-repair-legacy" class="btn btn-sm btn-outline-warning" onclick="handleRepairLegacyData()" title="จัดเรียงคอลัมน์ข้อมูลเก่าใน DATA_WH ให้ตรงตามโครงสร้าง">
+            <i class="fas fa-wrench me-1"></i> แก้คอลัมน์เก่า
+          </button>
+          <button type="button" class="btn btn-sm btn-outline-light" onclick="loadData()">
             <i class="fas fa-sync-alt me-1"></i> อัปเดตข้อมูล
           </button>
-          <button class="btn btn-sm btn-warning fw-bold text-dark" onclick="logout()">
+          <button type="button" class="btn btn-sm btn-warning fw-bold text-dark" onclick="logout()">
             <i class="fas fa-sign-out-alt me-1"></i> ออกจากระบบ
           </button>
         </div>
@@ -310,11 +311,14 @@
       <datalist id="master-code-list"></datalist>
 
       <div class="tab-content">
-
-        <!-- ================= 1. รับเข้า (INBOUND) ================= -->
         <div class="tab-pane fade show active" id="tab-inbound">
           <div class="card-panel">
-            <h5 class="section-title"><i class="fas fa-arrow-circle-down me-2"></i>บันทึกนำเข้าสินค้า (Put-away)</h5>
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+              <h5 class="section-title mb-0"><i class="fas fa-arrow-circle-down me-2"></i>บันทึกนำเข้าสินค้า (Put-away)</h5>
+              <button type="button" class="btn btn-sm btn-outline-secondary" onclick="clearInboundForm()">
+                <i class="fas fa-eraser me-1"></i> ล้างค่าฟอร์ม
+              </button>
+            </div>
             <form id="form-inbound" onsubmit="submitInbound(event)">
               <div class="row g-3">
                 <div class="col-md-6">
@@ -339,19 +343,19 @@
                   </div>
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label">หมายเลขพาเลท (Pallet No.) <span class="text-muted fw-normal small">(ถ้าไม่มีเว้นว่างได้)</span></label>
+                  <label class="form-label">หมายเลขพาเลท (Pallet No.) <span class="text-muted fw-normal small">(ถ้าไม่มีจะแสดงเป็น -)</span></label>
                   <input type="text" id="in-pallet" class="form-control" placeholder="เช่น 12/20 หรือเว้นว่างหากไม่มี" onkeydown="handleBarcodeEnter(event, 'in-lot')">
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label">Lot Serial <span class="text-muted fw-normal small">(ถ้าไม่มีเว้นว่างได้)</span></label>
+                  <label class="form-label">Lot Serial <span class="text-muted fw-normal small">(ถ้าไม่มีจะแสดงเป็น -)</span></label>
                   <input type="text" id="in-lot" class="form-control" placeholder="เช่น 20261211 หรือเว้นว่างหากไม่มี" onkeydown="handleBarcodeEnter(event, 'in-po')">
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label">PO No. <span class="text-muted fw-normal small">(ถ้ามี)</span></label>
+                  <label class="form-label">PO No. <span class="text-muted fw-normal small">(ถ้าไม่มีจะแสดงเป็น -)</span></label>
                   <input type="text" id="in-po" class="form-control" placeholder="เช่น 12699" onkeydown="handleBarcodeEnter(event, 'in-container')">
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label">Container No. <span class="text-muted fw-normal small">(ถ้ามี)</span></label>
+                  <label class="form-label">Container No. <span class="text-muted fw-normal small">(ถ้าไม่มีจะแสดงเป็น -)</span></label>
                   <input type="text" id="in-container" class="form-control" placeholder="เช่น 1/2" onkeydown="handleBarcodeEnter(event, 'in-qty')">
                 </div>
                 <div class="col-6">
@@ -363,8 +367,10 @@
                   <select id="in-unit" class="form-select unit-dropdown">
                     <option value="Kg">Kg</option>
                     <option value="Cartons">Cartons</option>
+                    <option value="Carton">Carton</option>
                     <option value="Pack">Pack</option>
                     <option value="pcs">pcs</option>
+                    <option value="pc">pc</option>
                   </select>
                 </div>
                 <div class="col-12 mt-4">
@@ -377,20 +383,27 @@
           </div>
         </div>
 
-        <!-- ================= 2. เบิกออก (OUTBOUND) ================= -->
         <div class="tab-pane fade" id="tab-outbound">
           <div class="card-panel">
             <h5 class="section-title text-danger" style="border-color: #dc3545;"><i class="fas fa-arrow-circle-up me-2"></i>เบิกจ่ายสินค้า (Outbound - FIFO)</h5>
 
             <div class="row g-2 align-items-end mb-2">
-              <div class="col-md-7">
+              <div class="col-md-6">
                 <label class="form-label">สแกน / ค้นหาสินค้าที่ต้องการเบิก (รหัส, ชื่อสินค้า, Location, Lot, Pallet, PO หรือ Container)</label>
                 <div class="input-group">
                   <input type="text" id="out-search" class="form-control" placeholder="สแกนรหัสสินค้า หรือ Location เช่น W01A0711, เลข PO..." oninput="searchOutboundStock()" onkeyup="searchOutboundStock()">
+                  <button type="button" class="btn btn-outline-secondary" onclick="clearOutboundSearch()" title="ล้างคำค้นหา"><i class="fas fa-times"></i></button>
                   <button type="button" class="btn btn-outline-danger" onclick="scanToField('out-search')" title="สแกนด้วยกล้อง"><i class="fas fa-camera"></i></button>
                 </div>
               </div>
-              <div class="col-md-5">
+              <div class="col-md-2">
+                <label class="form-label">ขนาดใบหยิบ</label>
+                <select id="pick-paper-size" class="form-select">
+                  <option value="A4">A4 แนวนอน</option>
+                  <option value="A6">A6 แนวนอน</option>
+                </select>
+              </div>
+              <div class="col-md-4">
                 <button type="button" class="btn btn-dark w-100 fw-bold" style="padding: 10px;" onclick="printPickList()">
                   <i class="fas fa-print me-1"></i> พิมพ์ใบหยิบ (เฉพาะที่ติ๊กเลือก)
                 </button>
@@ -398,7 +411,7 @@
             </div>
 
             <div class="small text-muted mb-2">
-              <i class="fas fa-info-circle text-primary me-1"></i> ระบบเรียงลำดับตาม <b>Lot Serial (FIFO)</b> และรองรับการสแกน <b>Location / รหัสสินค้า / PO</b> • ติ๊กช่องสี่เหลี่ยมเพื่อพิมพ์ใบหยิบ หรือกด <b>เลือก</b> เพื่อตัดสต็อก
+              <i class="fas fa-info-circle text-primary me-1"></i> ระบบเรียงลำดับตาม <b>Lot Serial (FIFO)</b> และแสดงค่า <b>-</b> ในช่องที่ไม่มีข้อมูล • ติ๊กช่องสี่เหลี่ยมเพื่อพิมพ์ใบหยิบ หรือกด <b>เลือก</b> เพื่อตัดสต็อก
             </div>
 
             <div class="table-responsive mb-3">
@@ -440,11 +453,11 @@
                 </div>
                 <div class="col-md-6">
                   <label class="form-label small text-primary">PO No.</label>
-                  <input type="text" id="out-po" class="form-control bg-light fw-bold text-primary" placeholder="-" readonly>
+                  <input type="text" id="out-po" class="form-control bg-light fw-bold text-primary" value="-" readonly>
                 </div>
                 <div class="col-md-6">
                   <label class="form-label small text-primary">Container No.</label>
-                  <input type="text" id="out-container" class="form-control bg-light fw-bold text-primary" placeholder="-" readonly>
+                  <input type="text" id="out-container" class="form-control bg-light fw-bold text-primary" value="-" readonly>
                 </div>
                 <div class="col-md-4">
                   <label class="form-label small">รหัสสินค้า</label>
@@ -473,7 +486,6 @@
           </div>
         </div>
 
-        <!-- ================= 3. ตรวจนับ / ค้นหาประวัติ (CYCLE COUNT AUDIT) ================= -->
         <div class="tab-pane fade" id="tab-count">
           <div class="card-panel">
             <h5 class="section-title text-primary" style="border-color: #2563eb;">
@@ -548,7 +560,7 @@
               <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
                 <h6 class="fw-bold text-dark mb-0"><i class="fas fa-table me-1 text-primary"></i> ตารางยอดสำหรับตรวจนับหน้างาน (แยกตาม Location / Pallet / Lot)</h6>
                 <button type="button" class="btn btn-sm btn-dark fw-bold" onclick="printAuditSheet()">
-                  <i class="fas fa-print me-1"></i> พิมพ์ใบตรวจนับ
+                  <i class="fas fa-print me-1"></i> พิมพ์ใบตรวจนับ (แนวนอน)
                 </button>
               </div>
 
@@ -597,7 +609,6 @@
           </div>
         </div>
 
-        <!-- ================= 4. สรุปสต็อก / แดชบอร์ด (DASHBOARD) ================= -->
         <div class="tab-pane fade" id="tab-dashboard">
           <div class="row g-2 mb-3">
             <div class="col-6 col-md-3">
@@ -632,7 +643,10 @@
                 <label class="form-label fw-bold text-dark mb-1">
                   <i class="fas fa-search text-primary me-1"></i> กรองด่วนในตารางคงเหลือ (รหัสสินค้า, ชื่อสินค้า, Lot, Pallet, พิกัด หรือ PO):
                 </label>
-                <input type="text" id="dash-search" class="form-control" placeholder="พิมพ์คำค้นหา เช่น FG010009, 20261122, เลขพาเลท, W01A0212 หรือ 12699..." oninput="renderDashboard()" onkeyup="renderDashboard()">
+                <div class="input-group">
+                  <input type="text" id="dash-search" class="form-control" placeholder="พิมพ์คำค้นหา เช่น FG010009, 20261122, เลขพาเลท, W01A0212 หรือ 12699..." oninput="renderDashboard()" onkeyup="renderDashboard()">
+                  <button type="button" class="btn btn-outline-secondary" onclick="clearDashSearch()" title="ล้างคำค้นหา"><i class="fas fa-times"></i></button>
+                </div>
               </div>
               <div class="col-md-4 text-md-end pt-md-4">
                 <button type="button" id="btn-archive-closed" class="btn btn-outline-secondary w-100 fw-bold" onclick="handleArchiveClosedItems()" title="ย้ายเฉพาะกลุ่มรายการที่ยอดคงเหลือเป็น 0 ไปเก็บในชีต Archive">
@@ -685,7 +699,6 @@
           </div>
         </div>
 
-        <!-- ================= 5. สร้าง & ปริ้นป้าย QR CODE ================= -->
         <div class="tab-pane fade" id="tab-qr">
           <div class="card-panel">
             <h5 class="section-title"><i class="fas fa-qrcode me-2"></i>สร้างและพิมพ์ป้าย QR Code (ขนาด A6 แนวนอน)</h5>
@@ -724,8 +737,10 @@
                 <select id="qr-unit-input" class="form-select unit-dropdown" onchange="generateQrLabel()">
                   <option value="Kg">Kg</option>
                   <option value="Cartons">Cartons</option>
+                  <option value="Carton">Carton</option>
                   <option value="Pack">Pack</option>
                   <option value="pcs">pcs</option>
+                  <option value="pc">pc</option>
                 </select>
               </div>
               <div class="col-12">
@@ -756,12 +771,10 @@
             </div>
           </div>
         </div>
-
       </div>
     </div>
   </div>
 
-  <!-- โมดอลสแกนกล้องสดในหน้าเดียวกัน (เปิดทันทีเมื่อรันบน GitHub Pages) -->
   <div id="camera-scanner-modal" class="d-none" style="position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:10000; display:flex; align-items:center; justify-content:center; padding:16px;">
     <div style="background:#fff; border-radius:16px; width:100%; max-width:420px; padding:18px; text-align:center;">
       <div class="d-flex justify-content-between align-items-center mb-2">
@@ -770,17 +783,23 @@
       </div>
       <div id="inline-qr-reader" style="width:100%; border-radius:12px; overflow:hidden;"></div>
       <div id="camera-status-text" class="small text-muted mt-2">จ่อกล้องไปที่ป้าย QR Code หรือ Barcode ให้ชัดเจน</div>
-      <button type="button" class="btn btn-danger w-100 fw-bold mt-3" onclick="closeCameraScanner()">
-        <i class="fas fa-times me-1"></i> ปิดกล้อง
-      </button>
+      <div class="mt-3">
+        <label for="qr-image-file" class="btn btn-success btn-lg w-100 fw-bold mb-2">
+          <i class="fas fa-camera-retro me-1"></i> เปิดกล้องถ่ายรูป / เลือกรูปเพื่อสแกน
+        </label>
+        <input type="file" id="qr-image-file" accept="image/*" capture="environment" class="d-none" onchange="scanQrFromImageFile(this)">
+        <button type="button" class="btn btn-danger w-100 fw-bold" onclick="closeCameraScanner()">
+          <i class="fas fa-times me-1"></i> ปิดกล้อง
+        </button>
+      </div>
     </div>
   </div>
 
   <div id="print-area"></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="[https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js](https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js)"></script>
   <script>
-    const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxocI_U-kUM4SceDbDH4AP-yfbjaZY5WAjKMUNOIZcReFJdXNRbHIvSJB5alv4SFykkWQ/exec";
+    const GAS_WEB_APP_URL = '[https://script.google.com/macros/s/AKfycbxocI_U-kUM4SceDbDH4AP-yfbjaZY5WAjKMUNOIZcReFJdXNRbHIvSJB5alv4SFykkWQ/exec](https://script.google.com/macros/s/AKfycbxocI_U-kUM4SceDbDH4AP-yfbjaZY5WAjKMUNOIZcReFJdXNRbHIvSJB5alv4SFykkWQ/exec)';
 
     let MASTER_LIST = [];
     let STOCK_DATA = [];
@@ -792,18 +811,77 @@
     let isSubmittingInbound = false;
     let isSubmittingOutbound = false;
     let isArchiving = false;
+    let isRepairing = false;
     let html5QrScannerInstance = null;
 
-    async function callGasApi(action, payloadObj = {}) {
-      if (!GAS_WEBAPP_URL || GAS_WEBAPP_URL.includes("ใส่ลิงก์_EXEC")) {
-        throw new Error("ยังไม่ได้ใส่ลิงก์ GAS_WEBAPP_URL ในไฟล์ index.html");
+    function normCode(val) {
+      return String(val || '').replace(/\s+/g, '').toLowerCase();
+    }
+
+    function escapeAttr(val) {
+      return String(val || '').replace(/"/g, '&quot;');
+    }
+
+    function dashOrVal(val) {
+      if (val === null || val === undefined) return '-';
+      const s = String(val).trim();
+      return (s === '' || s.toLowerCase() === 'undefined' || s.toLowerCase() === 'null') ? '-' : s;
+    }
+
+    function clearInboundForm() {
+      document.getElementById('form-inbound').reset();
+      document.getElementById('in-name-wrapper').innerHTML = `<input type="text" id="in-name" class="form-control bg-light" placeholder="ชื่อสินค้าจะขึ้นอัตโนมัติจาก Master_code" required>`;
+      checkLocationOccupied();
+      document.getElementById('in-location').focus();
+    }
+
+    function clearOutboundSearch() {
+      document.getElementById('out-search').value = '';
+      searchOutboundStock();
+      document.getElementById('out-search').focus();
+    }
+
+    function clearDashSearch() {
+      document.getElementById('dash-search').value = '';
+      renderDashboard();
+      document.getElementById('dash-search').focus();
+    }
+
+    function callBackend(action, payload) {
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        return new Promise((resolve, reject) => {
+          const runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+          if (action === 'login') {
+            runner.checkLogin(payload.user || '', payload.pass || '');
+          } else if (action === 'getInitialData') {
+            runner.getInitialData();
+          } else if (action === 'recordInbound') {
+            runner.recordInbound(payload || {});
+          } else if (action === 'recordOutbound') {
+            runner.recordOutbound(payload || {});
+          } else if (action === 'archiveClosedItems') {
+            runner.archiveClosedItems();
+          } else if (action === 'repairLegacyData') {
+            runner.repairLegacyDataWhColumns();
+          } else {
+            reject(new Error('ไม่รองรับคำสั่ง: ' + action));
+          }
+        });
       }
-      const res = await fetch(GAS_WEBAPP_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: action, ...payloadObj })
+
+      if (!GAS_WEB_APP_URL) {
+        return Promise.reject(new Error('กรุณาใส่ลิงก์ Web app ของ Google Apps Script ในตัวแปร GAS_WEB_APP_URL ก่อนค่ะ'));
+      }
+
+      const bodyData = Object.assign({ action: action }, payload || {});
+      return fetch(GAS_WEB_APP_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(bodyData)
+      }).then(res => {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
       });
-      return await res.json();
     }
 
     window.onload = function() {
@@ -827,7 +905,7 @@
       }
     }
 
-    async function handleLogin(e) {
+    function handleLogin(e) {
       e.preventDefault();
       const user = document.getElementById('login-user').value.trim();
       const pass = document.getElementById('login-pass').value.trim();
@@ -838,23 +916,24 @@
       btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> กำลังตรวจสอบ...';
       errDiv.classList.add('d-none');
 
-      try {
-        const res = await callGasApi('login', { user: user, pass: pass });
-        btn.disabled = false;
-        btn.innerHTML = '<i class="fas fa-sign-in-alt me-2"></i>เข้าสู่ระบบ';
-        if (res && res.success) {
-          sessionStorage.setItem('wh_logged_in', 'true');
-          showMainApp();
-        } else {
-          errDiv.textContent = (res && res.message) ? res.message : 'ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง';
+      callBackend('login', { user: user, pass: pass })
+        .then(res => {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-sign-in-alt me-2"></i>เข้าสู่ระบบ';
+          if (res && res.success) {
+            sessionStorage.setItem('wh_logged_in', 'true');
+            showMainApp();
+          } else {
+            errDiv.textContent = (res && res.message) ? res.message : 'ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง';
+            errDiv.classList.remove('d-none');
+          }
+        })
+        .catch(err => {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-sign-in-alt me-2"></i>เข้าสู่ระบบ';
+          errDiv.textContent = 'เกิดข้อผิดพลาดในการเชื่อมต่อ: ' + (err && err.message ? err.message : 'ไม่ทราบสาเหตุ');
           errDiv.classList.remove('d-none');
-        }
-      } catch (err) {
-        btn.disabled = false;
-        btn.innerHTML = '<i class="fas fa-sign-in-alt me-2"></i>เข้าสู่ระบบ';
-        errDiv.textContent = 'เชื่อมต่อไม่สำเร็จ: ' + err.message;
-        errDiv.classList.remove('d-none');
-      }
+        });
     }
 
     function logout() {
@@ -893,6 +972,10 @@
 
     function applyServerState(data) {
       if (!data) return;
+      if (data.masterList) {
+        MASTER_LIST = data.masterList;
+        populateMasterDatalist();
+      }
       STOCK_DATA = data.stock || STOCK_DATA;
       HISTORY_DATA = data.history || HISTORY_DATA;
       SUMMARY_DATA = data.summary || SUMMARY_DATA;
@@ -903,33 +986,68 @@
       runCycleCountAudit();
     }
 
-    async function loadData() {
+    function loadData() {
       setLoading(true);
-      try {
-        const res = await callGasApi('getInitialData');
-        MASTER_LIST = (res && res.masterList) ? res.masterList : [];
-        STOCK_DATA = (res && res.stock) ? res.stock : [];
-        HISTORY_DATA = (res && res.history) ? res.history : [];
-        SUMMARY_DATA = (res && res.summary) ? res.summary : { totalIn: 0, totalOut: 0, totalBalance: 0 };
+      callBackend('getInitialData', {})
+        .then(res => {
+          MASTER_LIST = (res && res.masterList) ? res.masterList : [];
+          STOCK_DATA = (res && res.stock) ? res.stock : [];
+          HISTORY_DATA = (res && res.history) ? res.history : [];
+          SUMMARY_DATA = (res && res.summary) ? res.summary : { totalIn: 0, totalOut: 0, totalBalance: 0 };
 
-        if (res && res.units) {
-          const optionsHtml = res.units.map(u => `<option value="${u}">${u}</option>`).join('');
-          document.querySelectorAll('.unit-dropdown').forEach(sel => {
-            sel.innerHTML = optionsHtml;
-          });
-        }
+          if (res && res.units) {
+            const optionsHtml = res.units.map(u => `<option value="${u}">${u}</option>`).join('');
+            document.querySelectorAll('.unit-dropdown').forEach(sel => {
+              sel.innerHTML = optionsHtml;
+            });
+          }
 
-        populateMasterDatalist();
-        updateSummaryUI();
-        checkLocationOccupied();
-        renderDashboard();
-        searchOutboundStock();
-        runCycleCountAudit();
-      } catch (err) {
-        alert('โหลดข้อมูลไม่สำเร็จ: ' + err.message);
-      } finally {
-        setLoading(false);
-      }
+          populateMasterDatalist();
+          autoFillMaster('in');
+          handleQrCodeInput();
+          updateSummaryUI();
+          checkLocationOccupied();
+          renderDashboard();
+          searchOutboundStock();
+          runCycleCountAudit();
+          setLoading(false);
+        })
+        .catch(err => {
+          setLoading(false);
+          alert('โหลดข้อมูลไม่สำเร็จ: ' + (err && err.message ? err.message : err));
+        });
+    }
+
+    function handleRepairLegacyData() {
+      if (isRepairing) return;
+      const ok = confirm('ยืนยันจัดเรียงคอลัมน์ข้อมูลเก่าในชีต DATA_WH ให้ตรงตามโครงสร้างใหม่ (Qty, Unit, Balance, PO No., Container No.) และกันค่าแบบ 1/2 ไม่ให้กลายเป็นวันที่ใช่หรือไม่คะ?');
+      if (!ok) return;
+
+      const btn = document.getElementById('btn-repair-legacy');
+      const origHtml = btn.innerHTML;
+      isRepairing = true;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>กำลังจัดเรียง...';
+
+      setLoading(true);
+      callBackend('repairLegacyData', {})
+        .then(res => {
+          setLoading(false);
+          isRepairing = false;
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+          alert(res.message);
+          if (res.success && res.data) {
+            applyServerState(res.data);
+          }
+        })
+        .catch(err => {
+          setLoading(false);
+          isRepairing = false;
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+          alert('ซ่อมคอลัมน์เก่าไม่สำเร็จ: ' + (err && err.message ? err.message : err));
+        });
     }
 
     function populateMasterDatalist() {
@@ -937,8 +1055,9 @@
       dl.innerHTML = '';
       const seenCodes = new Set();
       MASTER_LIST.forEach(m => {
-        if (!seenCodes.has(m.code)) {
-          seenCodes.add(m.code);
+        const key = normCode(m.code);
+        if (key && !seenCodes.has(key)) {
+          seenCodes.add(key);
           const opt = document.createElement('option');
           opt.value = m.code;
           opt.textContent = `${m.code} - ${m.name}`;
@@ -968,7 +1087,7 @@
       if (activeInLoc.length > 0) {
         isLocationOccupied = true;
         const listHtml = activeInLoc.map(item =>
-          `<div class="small mt-1">• <b>${item.itemCode}</b> (${item.productName}) | Lot: <b>${item.lotSerial || '-'}</b> | Pallet: <b>${item.palletNo || '-'}</b> | คงเหลือ: <b class="text-danger">${Number(item.balance).toLocaleString()} ${item.unit}</b></div>`
+          `<div class="small mt-1">• <b>${dashOrVal(item.itemCode)}</b> (${dashOrVal(item.productName)}) | Lot: <b>${dashOrVal(item.lotSerial)}</b> | Pallet: <b>${dashOrVal(item.palletNo)}</b> | คงเหลือ: <b class="text-danger">${Number(item.balance).toLocaleString()} ${dashOrVal(item.unit)}</b></div>`
         ).join('');
 
         alertBox.className = 'mt-2 loc-occupied-box';
@@ -985,7 +1104,9 @@
     }
 
     function handleItemScanOrInput(prefix) {
-      const rawVal = document.getElementById(`${prefix}-code`).value.trim();
+      const codeEl = document.getElementById(`${prefix}-code`);
+      if (!codeEl) return;
+      const rawVal = codeEl.value.trim();
       if (rawVal.includes('|')) {
         const parts = rawVal.split('|');
         const code = (parts[0] || '').trim();
@@ -994,10 +1115,10 @@
         const qty = (parts[3] || '').trim();
         const unit = (parts[4] || '').trim();
 
-        document.getElementById(`${prefix}-code`).value = code;
-        if (pallet) document.getElementById(`${prefix}-pallet`).value = pallet;
-        if (lot) document.getElementById(`${prefix}-lot`).value = lot;
-        if (qty) document.getElementById(`${prefix}-qty`).value = qty;
+        codeEl.value = code;
+        if (pallet && document.getElementById(`${prefix}-pallet`)) document.getElementById(`${prefix}-pallet`).value = pallet;
+        if (lot && document.getElementById(`${prefix}-lot`)) document.getElementById(`${prefix}-lot`).value = lot;
+        if (qty && document.getElementById(`${prefix}-qty`)) document.getElementById(`${prefix}-qty`).value = qty;
 
         autoFillMaster(prefix);
         if (unit) {
@@ -1010,20 +1131,29 @@
     }
 
     function autoFillMaster(prefix) {
-      const code = document.getElementById(`${prefix}-code`).value.trim();
-      const matches = MASTER_LIST.filter(m => m.code.toLowerCase() === code.toLowerCase());
+      const codeEl = document.getElementById(`${prefix}-code`);
       const wrapper = document.getElementById('in-name-wrapper');
       const unitEl = document.getElementById(`${prefix}-unit`);
+      if (!codeEl || !wrapper) return;
 
+      const targetKey = normCode(codeEl.value);
+      if (!targetKey) {
+        wrapper.innerHTML = `<input type="text" id="in-name" class="form-control bg-light" placeholder="ชื่อสินค้าจะขึ้นอัตโนมัติจาก Master_code" required>`;
+        return;
+      }
+
+      const matches = MASTER_LIST.filter(m => normCode(m.code) === targetKey);
       if (matches.length === 1) {
-        wrapper.innerHTML = `<input type="text" id="in-name" class="form-control bg-light" value="${matches[0].name}" required>`;
+        wrapper.innerHTML = `<input type="text" id="in-name" class="form-control bg-light" value="${escapeAttr(matches[0].name)}" required>`;
         if (unitEl && matches[0].unit) setUnitValue(unitEl, matches[0].unit);
       } else if (matches.length > 1) {
-        const options = matches.map(m => `<option value="${m.name}" data-unit="${m.unit}">${m.name}</option>`).join('');
+        const options = matches.map(m => `<option value="${escapeAttr(m.name)}" data-unit="${escapeAttr(m.unit)}">${m.name}</option>`).join('');
         wrapper.innerHTML = `<select id="in-name" class="form-select border-warning" onchange="updateUnitFromSelect(this)" required>${options}</select>`;
         if (unitEl && matches[0].unit) setUnitValue(unitEl, matches[0].unit);
       } else {
-        wrapper.innerHTML = `<input type="text" id="in-name" class="form-control bg-light" placeholder="ชื่อสินค้าจะขึ้นอัตโนมัติจาก Master_code" required>`;
+        const prevInput = document.getElementById('in-name');
+        const prevVal = prevInput ? prevInput.value : '';
+        wrapper.innerHTML = `<input type="text" id="in-name" class="form-control bg-light" value="${escapeAttr(prevVal)}" placeholder="ชื่อสินค้าจะขึ้นอัตโนมัติจาก Master_code" required>`;
       }
     }
 
@@ -1049,7 +1179,7 @@
       selectEl.value = unitStr;
     }
 
-    async function submitInbound(e) {
+    function submitInbound(e) {
       e.preventDefault();
       if (isSubmittingInbound) return;
 
@@ -1066,40 +1196,42 @@
       btn.disabled = true;
       btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>กำลังบันทึก...';
 
+      const resetInboundBtn = () => {
+        isSubmittingInbound = false;
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      };
+
       const payload = {
         location: document.getElementById('in-location').value.trim(),
         itemCode: document.getElementById('in-code').value.trim(),
         productName: document.getElementById('in-name').value.trim(),
-        palletNo: document.getElementById('in-pallet').value.trim() || '-',
-        lotSerial: document.getElementById('in-lot').value.trim() || '-',
-        poNo: document.getElementById('in-po').value.trim(),
-        containerNo: document.getElementById('in-container').value.trim(),
+        palletNo: dashOrVal(document.getElementById('in-pallet').value),
+        lotSerial: dashOrVal(document.getElementById('in-lot').value),
+        poNo: dashOrVal(document.getElementById('in-po').value),
+        containerNo: dashOrVal(document.getElementById('in-container').value),
         qty: document.getElementById('in-qty').value,
         unit: document.getElementById('in-unit').value
       };
 
       setLoading(true);
-      try {
-        const res = await callGasApi('recordInbound', { payload: payload });
-        alert(res.message);
-        if (res.success && res.data) {
-          applyServerState(res.data);
-          document.getElementById('form-inbound').reset();
-          document.getElementById('in-name-wrapper').innerHTML = `<input type="text" id="in-name" class="form-control bg-light" placeholder="ชื่อสินค้าจะขึ้นอัตโนมัติจาก Master_code" required>`;
-          checkLocationOccupied();
-          document.getElementById('in-location').focus();
-        }
-      } catch (err) {
-        alert('เกิดข้อผิดพลาดในการบันทึกนำเข้า: ' + err.message);
-      } finally {
-        setLoading(false);
-        isSubmittingInbound = false;
-        btn.disabled = false;
-        btn.innerHTML = origHtml;
-      }
+      callBackend('recordInbound', payload)
+        .then(res => {
+          setLoading(false);
+          resetInboundBtn();
+          alert(res.message);
+          if (res.success && res.data) {
+            applyServerState(res.data);
+            clearInboundForm();
+          }
+        })
+        .catch(err => {
+          setLoading(false);
+          resetInboundBtn();
+          alert('เกิดข้อผิดพลาดในการบันทึกนำเข้า: ' + (err && err.message ? err.message : err));
+        });
     }
 
-    // ================= 2. OUTBOUND & PICK LIST =================
     function searchOutboundStock() {
       let kw = document.getElementById('out-search').value.toLowerCase().trim();
       if (kw.includes('|')) {
@@ -1139,8 +1271,13 @@
       matches.forEach((item, idx) => {
         const fifoBadge = idx === 0 ? '<span class="badge bg-danger ms-1">FIFO</span>' : '';
         const itemJson = JSON.stringify(item).replace(/'/g, "&#39;");
-        const poDisplay = item.poNo ? `<span class="po-pill">${item.poNo}</span>` : '<span class="text-muted">-</span>';
-        const contDisplay = item.containerNo ? `<span class="fw-bold text-dark">${item.containerNo}</span>` : '<span class="text-muted">-</span>';
+        const lotVal = dashOrVal(item.lotSerial);
+        const locVal = dashOrVal(item.location);
+        const palletVal = dashOrVal(item.palletNo);
+        const poVal = dashOrVal(item.poNo);
+        const contVal = dashOrVal(item.containerNo);
+        const poDisplay = poVal !== '-' ? `<span class="po-pill">${poVal}</span>` : '<span class="text-muted">-</span>';
+        const contDisplay = contVal !== '-' ? `<span class="fw-bold text-dark">${contVal}</span>` : '<span class="text-muted">-</span>';
 
         tbody.innerHTML += `
           <tr>
@@ -1150,13 +1287,13 @@
             <td class="text-center">
               <button type="button" class="btn btn-sm btn-outline-danger fw-bold out-select-btn" onclick='selectOutboundItem(${itemJson}, this)'>เลือก</button>
             </td>
-            <td class="lot-text">${item.lotSerial || '-'} ${fifoBadge}</td>
-            <td><span class="loc-pill">${item.location}</span></td>
-            <td class="pallet-text">${item.palletNo || '-'}</td>
+            <td class="lot-text">${lotVal} ${fifoBadge}</td>
+            <td><span class="loc-pill">${locVal}</span></td>
+            <td class="pallet-text">${palletVal}</td>
             <td>${poDisplay}</td>
             <td class="text-center">${contDisplay}</td>
-            <td><b>${item.itemCode}</b> — ${item.productName}</td>
-            <td class="text-end fw-bold">${Number(item.balance).toLocaleString()} ${item.unit}</td>
+            <td><b>${dashOrVal(item.itemCode)}</b> — ${dashOrVal(item.productName)}</td>
+            <td class="text-end fw-bold">${Number(item.balance).toLocaleString()} ${dashOrVal(item.unit)}</td>
           </tr>
         `;
       });
@@ -1188,21 +1325,21 @@
         btnEl.textContent = 'กำลังเลือก';
       }
 
-      document.getElementById('out-location').value = item.location;
-      document.getElementById('out-pallet').value = item.palletNo || '-';
-      document.getElementById('out-lot').value = item.lotSerial || '-';
-      document.getElementById('out-po').value = item.poNo || '';
-      document.getElementById('out-container').value = item.containerNo || '';
-      document.getElementById('out-code').value = item.itemCode;
-      document.getElementById('out-name').value = item.productName;
-      document.getElementById('out-unit').value = item.unit;
-      document.getElementById('out-max-qty').textContent = `${Number(item.balance).toLocaleString()} ${item.unit}`;
+      document.getElementById('out-location').value = dashOrVal(item.location);
+      document.getElementById('out-pallet').value = dashOrVal(item.palletNo);
+      document.getElementById('out-lot').value = dashOrVal(item.lotSerial);
+      document.getElementById('out-po').value = dashOrVal(item.poNo);
+      document.getElementById('out-container').value = dashOrVal(item.containerNo);
+      document.getElementById('out-code').value = dashOrVal(item.itemCode);
+      document.getElementById('out-name').value = dashOrVal(item.productName);
+      document.getElementById('out-unit').value = dashOrVal(item.unit);
+      document.getElementById('out-max-qty').textContent = `${Number(item.balance).toLocaleString()} ${dashOrVal(item.unit)}`;
       document.getElementById('out-qty').max = item.balance;
       document.getElementById('out-qty').value = item.balance;
       document.getElementById('out-qty').focus();
     }
 
-    async function submitOutbound(e) {
+    function submitOutbound(e) {
       e.preventDefault();
       if (isSubmittingOutbound) return;
 
@@ -1212,12 +1349,18 @@
       btn.disabled = true;
       btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>กำลังบันทึก...';
 
+      const resetOutboundBtn = () => {
+        isSubmittingOutbound = false;
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      };
+
       const payload = {
-        location: document.getElementById('out-location').value,
-        palletNo: document.getElementById('out-pallet').value,
-        lotSerial: document.getElementById('out-lot').value,
-        poNo: document.getElementById('out-po').value,
-        containerNo: document.getElementById('out-container').value,
+        location: dashOrVal(document.getElementById('out-location').value),
+        palletNo: dashOrVal(document.getElementById('out-pallet').value),
+        lotSerial: dashOrVal(document.getElementById('out-lot').value),
+        poNo: dashOrVal(document.getElementById('out-po').value),
+        containerNo: dashOrVal(document.getElementById('out-container').value),
         itemCode: document.getElementById('out-code').value,
         productName: document.getElementById('out-name').value,
         qty: document.getElementById('out-qty').value,
@@ -1225,23 +1368,25 @@
       };
 
       setLoading(true);
-      try {
-        const res = await callGasApi('recordOutbound', { payload: payload });
-        alert(res.message);
-        if (res.success && res.data) {
-          applyServerState(res.data);
-          document.getElementById('form-outbound').reset();
-          document.getElementById('out-max-qty').textContent = '0';
-          document.getElementById('out-search').focus();
-        }
-      } catch (err) {
-        alert('เกิดข้อผิดพลาดในการบันทึกเบิกจ่าย: ' + err.message);
-      } finally {
-        setLoading(false);
-        isSubmittingOutbound = false;
-        btn.disabled = false;
-        btn.innerHTML = origHtml;
-      }
+      callBackend('recordOutbound', payload)
+        .then(res => {
+          setLoading(false);
+          resetOutboundBtn();
+          alert(res.message);
+          if (res.success && res.data) {
+            applyServerState(res.data);
+            document.getElementById('form-outbound').reset();
+            document.getElementById('out-po').value = '-';
+            document.getElementById('out-container').value = '-';
+            document.getElementById('out-max-qty').textContent = '0';
+            document.getElementById('out-search').focus();
+          }
+        })
+        .catch(err => {
+          setLoading(false);
+          resetOutboundBtn();
+          alert('เกิดข้อผิดพลาดในการบันทึกเบิกจ่าย: ' + (err && err.message ? err.message : err));
+        });
     }
 
     function printPickList() {
@@ -1259,6 +1404,12 @@
         return;
       }
 
+      const paperSize = document.getElementById('pick-paper-size') ? document.getElementById('pick-paper-size').value : 'A4';
+      const isA6 = paperSize === 'A6';
+      const pageWidthCss = isA6 ? '148mm' : '280mm';
+      const fontSizeCss = isA6 ? '9.5px' : '12px';
+      const padCss = isA6 ? '4px' : '6px';
+
       const nowStr = new Date().toLocaleString('th-TH');
       let totalPickQty = 0;
 
@@ -1266,66 +1417,65 @@
         totalPickQty += Number(m.balance || 0);
         return `
           <tr>
-            <td style="border:1px solid #000; padding:6px; text-align:center;">${idx + 1}</td>
-            <td style="border:1px solid #000; padding:6px; font-weight:bold;">${m.location}</td>
-            <td style="border:1px solid #000; padding:6px; text-align:center;">${m.palletNo || '-'}</td>
-            <td style="border:1px solid #000; padding:6px; text-align:center;">${m.poNo || '-'}</td>
-            <td style="border:1px solid #000; padding:6px; text-align:center;">${m.containerNo || '-'}</td>
-            <td style="border:1px solid #000; padding:6px;"><b>${m.itemCode}</b><br><span style="font-size:11px;">${m.productName}</span></td>
-            <td style="border:1px solid #000; padding:6px; text-align:center;">${m.lotSerial || '-'}</td>
-            <td style="border:1px solid #000; padding:6px; text-align:right; font-weight:bold;">${Number(m.balance).toLocaleString()} ${m.unit}</td>
-            <td style="border:1px solid #000; padding:6px; text-align:center;">[ &nbsp;&nbsp; ]</td>
+            <td style="border:1px solid #000; padding:${padCss}; text-align:center;">${idx + 1}</td>
+            <td style="border:1px solid #000; padding:${padCss}; font-weight:bold;">${dashOrVal(m.location)}</td>
+            <td style="border:1px solid #000; padding:${padCss}; text-align:center;">${dashOrVal(m.palletNo)}</td>
+            <td style="border:1px solid #000; padding:${padCss}; text-align:center;">${dashOrVal(m.poNo)}</td>
+            <td style="border:1px solid #000; padding:${padCss}; text-align:center;">${dashOrVal(m.containerNo)}</td>
+            <td style="border:1px solid #000; padding:${padCss};"><b>${dashOrVal(m.itemCode)}</b><br><span style="font-size:${isA6 ? '8.5px' : '11px'};">${dashOrVal(m.productName)}</span></td>
+            <td style="border:1px solid #000; padding:${padCss}; text-align:center;">${dashOrVal(m.lotSerial)}</td>
+            <td style="border:1px solid #000; padding:${padCss}; text-align:right; font-weight:bold;">${Number(m.balance).toLocaleString()} ${dashOrVal(m.unit)}</td>
+            <td style="border:1px solid #000; padding:${padCss}; text-align:center;">[ &nbsp; ]</td>
           </tr>
         `;
       }).join('');
 
       const printArea = document.getElementById('print-area');
       printArea.innerHTML = `
-        <div style="padding:12px; background:#fff; font-family:'Bai Jamjuree', sans-serif;">
-          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #000; padding-bottom:6px; margin-bottom:10px;">
+        <div style="width:${pageWidthCss}; margin:0 auto; padding:${isA6 ? '6px' : '12px'}; background:#fff; font-family:'Bai Jamjuree', sans-serif;">
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #000; padding-bottom:4px; margin-bottom:8px;">
             <div>
-              <h4 style="margin:0; font-weight:bold;">ใบรายการหยิบสินค้า (PICK LIST - FIFO)</h4>
-              <div style="font-size:12px;">บริษัท ชาช่า ไทย จำกัด (Perfect Earth Warehouse)</div>
+              <h5 style="margin:0; font-weight:bold; font-size:${isA6 ? '13px' : '18px'};">ใบรายการหยิบสินค้า (PICK LIST - FIFO) [${paperSize} แนวนอน]</h5>
+              <div style="font-size:${isA6 ? '9px' : '12px'};">บริษัท ชาช่า ไทย จำกัด (Perfect Earth Warehouse)</div>
             </div>
-            <div style="text-align:right; font-size:12px;">
+            <div style="text-align:right; font-size:${isA6 ? '9px' : '12px'};">
               <div>วันที่พิมพ์: ${nowStr}</div>
               <div>จำนวนรายการที่หยิบ: <b>${selectedItems.length} พาเลท</b></div>
             </div>
           </div>
-          <table style="width:100%; border-collapse:collapse; font-size:12px;">
+          <table style="width:100%; border-collapse:collapse; font-size:${fontSizeCss};">
             <thead>
               <tr style="background:#eee;">
-                <th style="border:1px solid #000; padding:6px; width:35px;">ลำดับ</th>
-                <th style="border:1px solid #000; padding:6px;">Location</th>
-                <th style="border:1px solid #000; padding:6px;">Pallet</th>
-                <th style="border:1px solid #000; padding:6px;">PO No.</th>
-                <th style="border:1px solid #000; padding:6px;">Container</th>
-                <th style="border:1px solid #000; padding:6px;">รหัส / ชื่อสินค้า</th>
-                <th style="border:1px solid #000; padding:6px;">Lot</th>
-                <th style="border:1px solid #000; padding:6px; text-align:right;">จำนวนหยิบ</th>
-                <th style="border:1px solid #000; padding:6px; width:50px;">เช็ก</th>
+                <th style="border:1px solid #000; padding:${padCss}; width:28px;">ลำดับ</th>
+                <th style="border:1px solid #000; padding:${padCss};">Location</th>
+                <th style="border:1px solid #000; padding:${padCss};">Pallet</th>
+                <th style="border:1px solid #000; padding:${padCss};">PO No.</th>
+                <th style="border:1px solid #000; padding:${padCss};">Container</th>
+                <th style="border:1px solid #000; padding:${padCss};">รหัส / ชื่อสินค้า</th>
+                <th style="border:1px solid #000; padding:${padCss};">Lot</th>
+                <th style="border:1px solid #000; padding:${padCss}; text-align:right;">จำนวนหยิบ</th>
+                <th style="border:1px solid #000; padding:${padCss}; width:36px;">เช็ก</th>
               </tr>
             </thead>
             <tbody>${rows}</tbody>
             <tfoot>
               <tr style="background:#f9f9f9; font-weight:bold;">
-                <td colspan="7" style="border:1px solid #000; padding:6px; text-align:right;">รวมจำนวนทั้งหมด:</td>
-                <td style="border:1px solid #000; padding:6px; text-align:right;">${totalPickQty.toLocaleString()}</td>
-                <td style="border:1px solid #000; padding:6px;"></td>
+                <td colspan="7" style="border:1px solid #000; padding:${padCss}; text-align:right;">รวมจำนวนทั้งหมด:</td>
+                <td style="border:1px solid #000; padding:${padCss}; text-align:right;">${totalPickQty.toLocaleString()}</td>
+                <td style="border:1px solid #000; padding:${padCss};"></td>
               </tr>
             </tfoot>
           </table>
-          <div style="display:flex; justify-content:space-between; margin-top:25px; font-size:12px;">
-            <div>ผู้สั่งเบิก: _______________________</div>
-            <div>พนักงานหยิบสินค้า: _______________________</div>
-            <div>ผู้ตรวจสอบ: _______________________</div>
+          <div style="display:flex; justify-content:space-between; margin-top:${isA6 ? '12px' : '24px'}; font-size:${isA6 ? '9px' : '12px'};">
+            <div>ผู้สั่งเบิก: _______________</div>
+            <div>พนักงานหยิบ: _______________</div>
+            <div>ผู้ตรวจ: _______________</div>
           </div>
         </div>
       `;
       window.print();
     }
 
-    // ================= 3. CYCLE COUNT AUDIT =================
     function extractDateOnly(rawDate) {
       if (!rawDate) return '';
       const str = String(rawDate).trim();
@@ -1389,58 +1539,36 @@
           sumIn += inVal;
           sumOut += outVal;
 
-          const key = `${h.location || '-'}||${h.palletNo || '-'}||${h.itemCode || '-'}||${h.lotSerial || '-'}||${h.unit || ''}`;
+          const locVal = dashOrVal(h.location);
+          const palletVal = dashOrVal(h.palletNo);
+          const codeVal = dashOrVal(h.itemCode);
+          const lotVal = dashOrVal(h.lotSerial);
+          const unitVal = dashOrVal(h.unit);
+          const poVal = dashOrVal(h.poNo);
+          const contVal = dashOrVal(h.containerNo);
+
+          const key = `${locVal}||${palletVal}||${codeVal}||${lotVal}||${unitVal}`;
           if (!auditMap.has(key)) {
             auditMap.set(key, {
-              location: h.location || '-',
-              palletNo: h.palletNo || '-',
-              itemCode: h.itemCode || '-',
-              productName: h.productName || '-',
-              lotSerial: h.lotSerial || '-',
-              poNo: h.poNo || '',
-              containerNo: h.containerNo || '',
+              location: locVal,
+              palletNo: palletVal,
+              itemCode: codeVal,
+              productName: dashOrVal(h.productName),
+              lotSerial: lotVal,
+              poNo: poVal,
+              containerNo: contVal,
               totalIn: 0,
               totalOut: 0,
               balance: 0,
-              unit: h.unit || ''
+              unit: unitVal
             });
           }
           const entry = auditMap.get(key);
-          if (h.poNo) entry.poNo = h.poNo;
-          if (h.containerNo) entry.containerNo = h.containerNo;
+          if (poVal !== '-') entry.poNo = poVal;
+          if (contVal !== '-') entry.containerNo = contVal;
           entry.totalIn += inVal;
           entry.totalOut += outVal;
           entry.balance += (inVal - outVal);
-        });
-      } else {
-        STOCK_DATA.filter(s =>
-          String(s.itemCode || '').toLowerCase().includes(kw) ||
-          String(s.productName || '').toLowerCase().includes(kw) ||
-          String(s.palletNo || '').toLowerCase().includes(kw) ||
-          String(s.lotSerial || '').toLowerCase().includes(kw) ||
-          String(s.location || '').toLowerCase().includes(kw) ||
-          String(s.poNo || '').toLowerCase().includes(kw) ||
-          String(s.containerNo || '').toLowerCase().includes(kw)
-        ).forEach(s => {
-          const inVal = Number(s.totalIn || 0);
-          const outVal = Number(s.totalOut || 0);
-          const balVal = Number(s.balance || 0);
-          sumIn += inVal;
-          sumOut += outVal;
-          const key = `${s.location || '-'}||${s.palletNo || '-'}||${s.itemCode || '-'}||${s.lotSerial || '-'}||${s.unit || ''}`;
-          auditMap.set(key, {
-            location: s.location || '-',
-            palletNo: s.palletNo || '-',
-            itemCode: s.itemCode || '-',
-            productName: s.productName || '-',
-            lotSerial: s.lotSerial || '-',
-            poNo: s.poNo || '',
-            containerNo: s.containerNo || '',
-            totalIn: inVal,
-            totalOut: outVal,
-            balance: balVal,
-            unit: s.unit || ''
-          });
         });
       }
 
@@ -1459,17 +1587,17 @@
       } else {
         sumTbody.innerHTML = summaryRows.map(r => `
           <tr>
-            <td><span class="loc-pill">${r.location}</span></td>
-            <td class="pallet-text">${r.palletNo}</td>
-            <td class="fw-bold">${r.itemCode}</td>
-            <td>${r.productName}</td>
-            <td class="lot-text">${r.lotSerial}</td>
-            <td>${r.poNo ? `<span class="po-pill">${r.poNo}</span>` : '-'}</td>
-            <td class="text-center">${r.containerNo || '-'}</td>
+            <td><span class="loc-pill">${dashOrVal(r.location)}</span></td>
+            <td class="pallet-text">${dashOrVal(r.palletNo)}</td>
+            <td class="fw-bold">${dashOrVal(r.itemCode)}</td>
+            <td>${dashOrVal(r.productName)}</td>
+            <td class="lot-text">${dashOrVal(r.lotSerial)}</td>
+            <td>${dashOrVal(r.poNo) !== '-' ? `<span class="po-pill">${dashOrVal(r.poNo)}</span>` : '-'}</td>
+            <td class="text-center">${dashOrVal(r.containerNo)}</td>
             <td class="text-end fw-bold text-success">${r.totalIn.toLocaleString()}</td>
             <td class="text-end fw-bold text-danger">${r.totalOut.toLocaleString()}</td>
             <td class="text-end fw-bold text-primary">${r.balance.toLocaleString()}</td>
-            <td>${r.unit}</td>
+            <td>${dashOrVal(r.unit)}</td>
           </tr>
         `).join('');
       }
@@ -1483,18 +1611,19 @@
           const badge = isOut
             ? '<span class="badge bg-danger">OUTBOUND</span>'
             : '<span class="badge bg-success">INBOUND</span>';
+          const poVal = dashOrVal(h.poNo);
           return `
             <tr>
-              <td class="small">${h.timestamp || h.date || '-'}</td>
+              <td class="small">${dashOrVal(h.timestamp || h.date)}</td>
               <td class="text-center">${badge}</td>
-              <td><span class="loc-pill">${h.location || '-'}</span></td>
-              <td class="pallet-text">${h.palletNo || '-'}</td>
-              <td><b>${h.itemCode || '-'}</b> — ${h.productName || '-'}</td>
-              <td class="lot-text">${h.lotSerial || '-'}</td>
-              <td>${h.poNo ? `<span class="po-pill">${h.poNo}</span>` : '-'}</td>
-              <td class="text-center">${h.containerNo || '-'}</td>
+              <td><span class="loc-pill">${dashOrVal(h.location)}</span></td>
+              <td class="pallet-text">${dashOrVal(h.palletNo)}</td>
+              <td><b>${dashOrVal(h.itemCode)}</b> — ${dashOrVal(h.productName)}</td>
+              <td class="lot-text">${dashOrVal(h.lotSerial)}</td>
+              <td>${poVal !== '-' ? `<span class="po-pill">${poVal}</span>` : '-'}</td>
+              <td class="text-center">${dashOrVal(h.containerNo)}</td>
               <td class="text-end fw-bold ${isOut ? 'text-danger' : 'text-success'}">${Number(h.qty || 0).toLocaleString()}</td>
-              <td>${h.unit || ''}</td>
+              <td>${dashOrVal(h.unit)}</td>
             </tr>
           `;
         }).join('');
@@ -1522,13 +1651,13 @@
       const rowsHtml = lastAuditRows.map((r, idx) => `
         <tr>
           <td style="border:1px solid #000; padding:6px; text-align:center;">${idx + 1}</td>
-          <td style="border:1px solid #000; padding:6px; font-weight:bold;">${r.location}</td>
-          <td style="border:1px solid #000; padding:6px; text-align:center;">${r.palletNo}</td>
-          <td style="border:1px solid #000; padding:6px; text-align:center;">${r.poNo || '-'}</td>
-          <td style="border:1px solid #000; padding:6px; text-align:center;">${r.containerNo || '-'}</td>
-          <td style="border:1px solid #000; padding:6px;"><b>${r.itemCode}</b><br><span style="font-size:11px;">${r.productName}</span></td>
-          <td style="border:1px solid #000; padding:6px; text-align:center;">${r.lotSerial}</td>
-          <td style="border:1px solid #000; padding:6px; text-align:right;">${r.balance.toLocaleString()} ${r.unit}</td>
+          <td style="border:1px solid #000; padding:6px; font-weight:bold;">${dashOrVal(r.location)}</td>
+          <td style="border:1px solid #000; padding:6px; text-align:center;">${dashOrVal(r.palletNo)}</td>
+          <td style="border:1px solid #000; padding:6px; text-align:center;">${dashOrVal(r.poNo)}</td>
+          <td style="border:1px solid #000; padding:6px; text-align:center;">${dashOrVal(r.containerNo)}</td>
+          <td style="border:1px solid #000; padding:6px;"><b>${dashOrVal(r.itemCode)}</b><br><span style="font-size:11px;">${dashOrVal(r.productName)}</span></td>
+          <td style="border:1px solid #000; padding:6px; text-align:center;">${dashOrVal(r.lotSerial)}</td>
+          <td style="border:1px solid #000; padding:6px; text-align:right;">${r.balance.toLocaleString()} ${dashOrVal(r.unit)}</td>
           <td style="border:1px solid #000; padding:6px; width:80px;"></td>
           <td style="border:1px solid #000; padding:6px; width:80px;"></td>
         </tr>
@@ -1536,10 +1665,10 @@
 
       const printArea = document.getElementById('print-area');
       printArea.innerHTML = `
-        <div style="padding:12px; background:#fff; font-family:'Bai Jamjuree', sans-serif;">
+        <div style="width:280mm; margin:0 auto; padding:12px; background:#fff; font-family:'Bai Jamjuree', sans-serif;">
           <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #000; padding-bottom:6px; margin-bottom:10px;">
             <div>
-              <h4 style="margin:0; font-weight:bold;">ใบตรวจนับสต็อกสินค้า (CYCLE COUNT SHEET)</h4>
+              <h4 style="margin:0; font-weight:bold;">ใบตรวจนับสต็อกสินค้า (CYCLE COUNT SHEET - แนวนอน)</h4>
               <div style="font-size:12px;">บริษัท ชาช่า ไทย จำกัด • คำค้นหา: <b>${kw}</b> • ช่วงวันที่: <b>${dFrom}</b> ถึง <b>${dTo}</b></div>
             </div>
             <div style="text-align:right; font-size:12px;">
@@ -1574,8 +1703,7 @@
       window.print();
     }
 
-    // ================= 4. DASHBOARD & ARCHIVE =================
-    async function handleArchiveClosedItems() {
+    function handleArchiveClosedItems() {
       if (isArchiving) return;
 
       const closedCount = STOCK_DATA.filter(s => Math.abs(Number(s.balance || 0)) === 0).length;
@@ -1593,21 +1721,27 @@
       btn.disabled = true;
       btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>กำลังย้าย...';
 
-      setLoading(true);
-      try {
-        const res = await callGasApi('archiveClosedItems');
-        alert(res.message);
-        if (res.success && res.data) {
-          applyServerState(res.data);
-        }
-      } catch (err) {
-        alert('เกิดข้อผิดพลาดในการย้ายไป Archive: ' + err.message);
-      } finally {
-        setLoading(false);
+      const resetArchiveBtn = () => {
         isArchiving = false;
         btn.disabled = false;
         btn.innerHTML = origHtml;
-      }
+      };
+
+      setLoading(true);
+      callBackend('archiveClosedItems', {})
+        .then(res => {
+          setLoading(false);
+          resetArchiveBtn();
+          alert(res.message);
+          if (res.success && res.data) {
+            applyServerState(res.data);
+          }
+        })
+        .catch(err => {
+          setLoading(false);
+          resetArchiveBtn();
+          alert('เกิดข้อผิดพลาดในการย้ายไป Archive: ' + (err && err.message ? err.message : err));
+        });
     }
 
     function renderDashboard() {
@@ -1619,16 +1753,18 @@
 
       const lotMap = new Map();
       STOCK_DATA.forEach(item => {
-        const key = `${item.itemCode}||${item.lotSerial || ''}||${item.unit || ''}`;
+        const lotVal = dashOrVal(item.lotSerial);
+        const unitVal = dashOrVal(item.unit);
+        const key = `${dashOrVal(item.itemCode)}||${lotVal}||${unitVal}`;
         if (!lotMap.has(key)) {
           lotMap.set(key, {
-            itemCode: item.itemCode,
-            productName: item.productName,
-            lotSerial: item.lotSerial || '',
+            itemCode: dashOrVal(item.itemCode),
+            productName: dashOrVal(item.productName),
+            lotSerial: lotVal,
             totalIn: 0,
             totalOut: 0,
             balance: 0,
-            unit: item.unit || ''
+            unit: unitVal
           });
         }
         const entry = lotMap.get(key);
@@ -1650,13 +1786,13 @@
       } else {
         lotBody.innerHTML = filteredLots.map(entry => `
           <tr>
-            <td class="fw-bold">${entry.itemCode}</td>
-            <td>${entry.productName}</td>
-            <td class="lot-text">${entry.lotSerial || '-'}</td>
+            <td class="fw-bold">${dashOrVal(entry.itemCode)}</td>
+            <td>${dashOrVal(entry.productName)}</td>
+            <td class="lot-text">${dashOrVal(entry.lotSerial)}</td>
             <td class="text-end fw-bold text-success">${entry.totalIn.toLocaleString()}</td>
             <td class="text-end fw-bold text-danger">${entry.totalOut.toLocaleString()}</td>
             <td class="text-end fw-bold text-primary">${entry.balance.toLocaleString()}</td>
-            <td>${entry.unit}</td>
+            <td>${dashOrVal(entry.unit)}</td>
           </tr>
         `).join('');
       }
@@ -1677,25 +1813,27 @@
       if (activeLocs.length === 0) {
         locBody.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-3">ไม่พบพิกัดที่มีสินค้าคงเหลืออยู่จริง</td></tr>';
       } else {
-        locBody.innerHTML = activeLocs.map(item => `
-          <tr>
-            <td><span class="loc-pill">${item.location}</span></td>
-            <td class="fw-bold">${item.itemCode}</td>
-            <td>${item.productName}</td>
-            <td class="pallet-text">${item.palletNo || '-'}</td>
-            <td class="lot-text">${item.lotSerial || '-'}</td>
-            <td>${item.poNo ? `<span class="po-pill">${item.poNo}</span>` : '-'}</td>
-            <td class="text-center">${item.containerNo || '-'}</td>
-            <td class="text-end fw-bold text-success">${Number(item.balance).toLocaleString()}</td>
-            <td>${item.unit}</td>
-          </tr>
-        `).join('');
+        locBody.innerHTML = activeLocs.map(item => {
+          const poVal = dashOrVal(item.poNo);
+          return `
+            <tr>
+              <td><span class="loc-pill">${dashOrVal(item.location)}</span></td>
+              <td class="fw-bold">${dashOrVal(item.itemCode)}</td>
+              <td>${dashOrVal(item.productName)}</td>
+              <td class="pallet-text">${dashOrVal(item.palletNo)}</td>
+              <td class="lot-text">${dashOrVal(item.lotSerial)}</td>
+              <td>${poVal !== '-' ? `<span class="po-pill">${poVal}</span>` : '-'}</td>
+              <td class="text-center">${dashOrVal(item.containerNo)}</td>
+              <td class="text-end fw-bold text-success">${Number(item.balance).toLocaleString()}</td>
+              <td>${dashOrVal(item.unit)}</td>
+            </tr>
+          `;
+        }).join('');
       }
 
       document.getElementById('stat-sku').textContent = activeLocs.length;
     }
 
-    // ================= 5. QR GENERATOR & PRINT =================
     function toggleQrInputs() {
       const type = document.getElementById('qr-type').value;
       document.querySelectorAll('.qr-item-only').forEach(el => {
@@ -1704,21 +1842,24 @@
     }
 
     function handleQrCodeInput() {
-      const code = document.getElementById('qr-code-input').value.trim();
-      const matches = MASTER_LIST.filter(m => m.code.toLowerCase() === code.toLowerCase());
+      const codeEl = document.getElementById('qr-code-input');
       const wrapper = document.getElementById('qr-name-wrapper');
       const qrUnitEl = document.getElementById('qr-unit-input');
+      if (!codeEl || !wrapper) return;
+
+      const targetKey = normCode(codeEl.value);
+      const matches = targetKey ? MASTER_LIST.filter(m => normCode(m.code) === targetKey) : [];
 
       if (matches.length === 1) {
-        wrapper.innerHTML = `<input type="text" id="qr-name-input" class="form-control" value="${matches[0].name}" oninput="generateQrLabel()">`;
+        wrapper.innerHTML = `<input type="text" id="qr-name-input" class="form-control" value="${escapeAttr(matches[0].name)}" oninput="generateQrLabel()">`;
         if (qrUnitEl && matches[0].unit) setUnitValue(qrUnitEl, matches[0].unit);
       } else if (matches.length > 1) {
-        const options = matches.map(m => `<option value="${m.name}" data-unit="${m.unit}">${m.name}</option>`).join('');
+        const options = matches.map(m => `<option value="${escapeAttr(m.name)}" data-unit="${escapeAttr(m.unit)}">${m.name}</option>`).join('');
         wrapper.innerHTML = `<select id="qr-name-input" class="form-select border-warning" onchange="updateQrUnitFromSelect(this)">${options}</select>`;
         if (qrUnitEl && matches[0].unit) setUnitValue(qrUnitEl, matches[0].unit);
       } else {
         const currentVal = document.getElementById('qr-name-input') ? document.getElementById('qr-name-input').value : '';
-        wrapper.innerHTML = `<input type="text" id="qr-name-input" class="form-control" value="${currentVal}" placeholder="ชื่อสินค้าจะขึ้นอัตโนมัติจาก Master_code" oninput="generateQrLabel()">`;
+        wrapper.innerHTML = `<input type="text" id="qr-name-input" class="form-control" value="${escapeAttr(currentVal)}" placeholder="ชื่อสินค้าจะขึ้นอัตโนมัติจาก Master_code" oninput="generateQrLabel()">`;
       }
 
       generateQrLabel();
@@ -1760,7 +1901,7 @@
           <div><strong>จำนวน (Qty):</strong> ${qtyDisplay}</div>
         `;
         if (code || pallet || lot || qty) {
-          qrPayload = `${code}|${pallet}|${lot}|${qty}|${unit}`;
+          qrPayload = `${code}|${pallet || '-'}|${lot || '-'}|${qty || '-'}|${unit || '-'}`;
         }
       }
 
@@ -1781,7 +1922,6 @@
       window.print();
     }
 
-    // ================= 6. LIVE CAMERA SCANNER =================
     function scanToField(inputId) {
       targetScanInputId = inputId;
       openCameraScanner();
@@ -1791,7 +1931,19 @@
       const modal = document.getElementById('camera-scanner-modal');
       modal.classList.remove('d-none');
       modal.style.display = 'flex';
-      startHtml5QrReader();
+
+      if (typeof Html5Qrcode === 'undefined') {
+        const script = document.createElement('script');
+        script.src = '[https://unpkg.com/html5-qrcode](https://unpkg.com/html5-qrcode)';
+        script.onload = () => startHtml5QrReader();
+        script.onerror = () => {
+          alert('โหลดตัวสแกนกล้องไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตค่ะ');
+          closeCameraScanner();
+        };
+        document.body.appendChild(script);
+      } else {
+        startHtml5QrReader();
+      }
     }
 
     function applyDecodedScanText(decodedText) {
@@ -1811,10 +1963,12 @@
     function startHtml5QrReader() {
       const readerId = 'inline-qr-reader';
       const readerEl = document.getElementById(readerId);
-      readerEl.innerHTML = '<div class="text-muted small py-3">กำลังเปิดกล้องสด...</div>';
+      const statusEl = document.getElementById('camera-status-text');
+      readerEl.innerHTML = '<div class="text-muted small py-3">กำลังเปิดกล้อง...</div>';
+      if (statusEl) statusEl.textContent = 'กำลังขอสิทธิ์เปิดกล้องสด...';
 
       const scanConfig = {
-        fps: 12,
+        fps: 10,
         qrbox: { width: 240, height: 180 },
         formatsToSupport: (typeof Html5QrcodeSupportedFormats !== 'undefined') ? [
           Html5QrcodeSupportedFormats.QR_CODE,
@@ -1827,25 +1981,24 @@
         ] : undefined
       };
 
+      const handleCamFallback = () => {
+        readerEl.innerHTML = '<div class="alert alert-warning small py-2 mb-0">เบราว์เซอร์บล็อกกล้องสดในกรอบนี้ กรุณากดปุ่มสีเขียว <b>"เปิดกล้องถ่ายรูป / เลือกรูปเพื่อสแกน"</b> ด้านล่างแทนค่ะ</div>';
+        if (statusEl) statusEl.textContent = 'กดปุ่มสีเขียวด้านล่างเพื่อเปิดกล้องถ่ายรูปสแกนได้ทันที';
+      };
+
       const startWithCamera = () => {
         readerEl.innerHTML = '';
         html5QrScannerInstance = new Html5Qrcode(readerId);
-        html5QrScannerInstance.start(
-          { facingMode: 'environment' },
-          scanConfig,
-          applyDecodedScanText,
-          () => {}
-        ).catch(() => {
-          Html5Qrcode.getCameras().then(devices => {
-            if (devices && devices.length > 0) {
-              const backCam = devices.find(d => /back|rear|environment/i.test(d.label)) || devices[devices.length - 1];
-              return html5QrScannerInstance.start(backCam.id, scanConfig, applyDecodedScanText, () => {});
-            }
-            throw new Error('No camera found');
-          }).catch(() => {
-            alert('ไม่สามารถเปิดกล้องได้ กรุณาตรวจสอบว่าเปิดลิงก์ใน Chrome/Safari โดยตรง และกดอนุญาตสิทธิ์กล้องค่ะ');
-            closeCameraScanner();
-          });
+
+        Html5Qrcode.getCameras().then(devices => {
+          if (devices && devices.length > 0) {
+            const backCam = devices.find(d => /back|rear|environment/i.test(d.label)) || devices[devices.length - 1];
+            return html5QrScannerInstance.start(backCam.id, scanConfig, applyDecodedScanText, () => {});
+          }
+          return html5QrScannerInstance.start({ facingMode: 'environment' }, scanConfig, applyDecodedScanText, () => {});
+        }).catch(() => {
+          html5QrScannerInstance.start({ facingMode: 'environment' }, scanConfig, applyDecodedScanText, () => {})
+            .catch(handleCamFallback);
         });
       };
 
@@ -1856,6 +2009,40 @@
         }).catch(startWithCamera);
       } else {
         startWithCamera();
+      }
+    }
+
+    function scanQrFromImageFile(fileInput) {
+      if (!fileInput.files || fileInput.files.length === 0) return;
+      const imageFile = fileInput.files[0];
+      const statusEl = document.getElementById('camera-status-text');
+      if (statusEl) statusEl.textContent = 'กำลังอ่านรหัสจากรูปภาพ...';
+
+      const doScanFile = () => {
+        const fileScanner = new Html5Qrcode('inline-qr-reader');
+        fileScanner.scanFile(imageFile, true)
+          .then(decodedText => {
+            fileInput.value = '';
+            applyDecodedScanText(decodedText);
+          })
+          .catch(() => {
+            fileInput.value = '';
+            if (statusEl) statusEl.textContent = 'อ่านรหัสไม่สำเร็จ กรุณาถ่ายให้เห็น QR/Barcode ชัดเจนขึ้นค่ะ';
+            alert('ไม่พบรหัส QR Code หรือ Barcode ในภาพ กรุณาถ่ายใกล้และชัดเจนขึ้นค่ะ');
+          });
+      };
+
+      if (html5QrScannerInstance) {
+        html5QrScannerInstance.stop().then(() => {
+          html5QrScannerInstance.clear();
+          html5QrScannerInstance = null;
+          doScanFile();
+        }).catch(() => {
+          html5QrScannerInstance = null;
+          doScanFile();
+        });
+      } else {
+        doScanFile();
       }
     }
 
