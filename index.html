@@ -711,16 +711,16 @@
               <div class="col-md-9"><button type="button" class="btn btn-primary btn-lg w-100 fw-bold" onclick="runCycleCountAudit()"><i class="fas fa-search"></i> ค้นหาและคำนวณผลตรวจนับ</button></div>
               <div class="col-md-3"><button type="button" class="btn btn-outline-secondary btn-lg w-100 fw-bold" onclick="resetCycleCountAudit()"><i class="fas fa-undo"></i> ล้างตัวกรอง</button></div>
             </div>
-            <div class="audit-tip-box mb-4"><b>คำแนะนำ:</b> สแกนตำแหน่ง Location รหัสสินค้า เลขพาเลท เลขล็อต เลข PO หรือเลือกช่วงวันที่เพื่อดูยอดรับเข้า–เบิกออก</div>
+            <div class="audit-tip-box mb-4"><b>คำแนะนำ:</b> รวมยอดตามเงื่อนไข <b>สินค้าเดียวกัน + PO หรือ Container เดียวกัน</b> และหากไม่มี PO/Container จะรวมตาม <b>สินค้าเดียวกัน</b></div>
             <div id="audit-result-section" class="d-none">
               <div class="kpi-grid mb-3">
-                <div class="kpi-card"><div class="text-muted small">จำนวนรายการ</div><div class="fw-bold" style="font-size:1.35rem;" id="audit-stat-rows">0</div></div>
+                <div class="kpi-card"><div class="text-muted small">จำนวนกลุ่มที่รวมยอด</div><div class="fw-bold" style="font-size:1.35rem;" id="audit-stat-rows">0</div></div>
                 <div class="kpi-card kpi-in"><div class="text-muted small">รับเข้ารวม</div><div class="fw-bold text-success" style="font-size:1.35rem;" id="audit-stat-in">0</div></div>
                 <div class="kpi-card kpi-out"><div class="text-muted small">เบิกออกรวม</div><div class="fw-bold text-danger" style="font-size:1.35rem;" id="audit-stat-out">0</div></div>
                 <div class="kpi-card kpi-bal"><div class="text-muted small">คงเหลือสุทธิ</div><div class="fw-bold text-primary" style="font-size:1.35rem;" id="audit-stat-bal">0</div></div>
               </div>
               <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
-                <h6 class="fw-bold mb-0">ตารางยอดตรวจนับ</h6>
+                <h6 class="fw-bold mb-0">ตารางยอดตรวจนับ (รวมตามสินค้า + PO/Container หรือสินค้าเดียวกัน)</h6>
                 <div class="d-flex gap-2 flex-wrap">
                   <button type="button" class="btn btn-sm btn-dark fw-bold" onclick="printAuditSheet()"><i class="fas fa-print"></i> พิมพ์ใบตรวจนับ (แนวนอน)</button>
                   <button type="button" class="btn btn-sm btn-outline-secondary fw-bold" onclick="hideAuditResults()"><i class="fas fa-eye-slash"></i> ซ่อนผลลัพธ์</button>
@@ -728,7 +728,7 @@
               </div>
               <div class="table-responsive mb-4">
                 <table class="table dash-table border">
-                  <thead><tr><th>พิกัด</th><th>Pallet No.</th><th>รหัสสินค้า</th><th>ชื่อสินค้า</th><th>Lot Serial</th><th>PO No.</th><th>Container</th><th class="text-end">รับเข้า</th><th class="text-end">เบิกออก</th><th class="text-end">คงเหลือ</th><th>หน่วย</th></tr></thead>
+                  <thead><tr><th>รหัสสินค้า</th><th>ชื่อสินค้า</th><th>PO No.</th><th>Container</th><th>พิกัดที่เกี่ยวข้อง</th><th class="text-end">รับเข้า</th><th class="text-end">เบิกออก</th><th class="text-end">คงเหลือ</th><th>หน่วย</th></tr></thead>
                   <tbody id="audit-summary-tbody"></tbody>
                 </table>
               </div>
@@ -780,8 +780,8 @@
           </div>
 
           <div class="card-panel">
-            <h5 class="section-title mb-3">ยอดคงเหลือแยกตามสินค้า Lot Serial และหน่วย</h5>
-            <div class="table-responsive"><table class="table dash-table mb-0"><thead><tr><th>รหัสสินค้า</th><th>ชื่อสินค้า</th><th>Lot Serial</th><th class="text-end">รับเข้า</th><th class="text-end">เบิกออก</th><th class="text-end">คงเหลือ</th><th>หน่วย</th></tr></thead><tbody id="dash-lot-summary-body"></tbody></table></div>
+            <h5 class="section-title mb-3">ยอดรวมตามเงื่อนไข (สินค้าเดียวกัน + PO/Container เดียวกัน หรือไม่มี PO/Container ให้รวมตามสินค้าเดียวกัน)</h5>
+            <div class="table-responsive"><table class="table dash-table mb-0"><thead><tr><th>รหัสสินค้า</th><th>ชื่อสินค้า</th><th>PO No.</th><th>Container</th><th class="text-end">รับเข้า</th><th class="text-end">เบิกออก</th><th class="text-end">คงเหลือ</th><th>หน่วย</th></tr></thead><tbody id="dash-lot-summary-body"></tbody></table></div>
           </div>
 
           <div class="card-panel">
@@ -909,6 +909,93 @@
       if (val === null || val === undefined) return '-';
       const s = String(val).trim();
       return (s === '' || s.toLowerCase() === 'undefined' || s.toLowerCase() === 'null') ? '-' : s;
+    }
+
+    function normalizeCleanVal(val) {
+      if (val === null || val === undefined) return '-';
+      const s = String(val).trim();
+      if (!s || s === '-' || s.toLowerCase() === 'undefined' || s.toLowerCase() === 'null') return '-';
+      return s;
+    }
+
+    function getGroupingKey(item) {
+      const itemKey = normCode(item.itemCode || item.code || '') || String(item.productName || item.name || '').trim().toLowerCase();
+      const unitKey = String(item.unit || '').trim().toLowerCase();
+      const poVal = normalizeCleanVal(item.poNo);
+      const containerVal = normalizeCleanVal(item.containerNo);
+
+      const hasPo = poVal !== '-';
+      const hasContainer = containerVal !== '-';
+
+      if (hasPo && hasContainer) {
+        return `${itemKey}||${unitKey}||PO:${poVal.toLowerCase()}|CT:${containerVal.toLowerCase()}`;
+      }
+      if (hasPo) {
+        return `${itemKey}||${unitKey}||PO:${poVal.toLowerCase()}`;
+      }
+      if (hasContainer) {
+        return `${itemKey}||${unitKey}||CT:${containerVal.toLowerCase()}`;
+      }
+      return `${itemKey}||${unitKey}||ITEM_ONLY`;
+    }
+
+    function buildGroupedSummary(rows, isStockRows) {
+      const map = new Map();
+
+      (rows || []).forEach(r => {
+        const poVal = normalizeCleanVal(r.poNo);
+        const containerVal = normalizeCleanVal(r.containerNo);
+        const locVal = normalizeCleanVal(r.location);
+        const key = getGroupingKey(r);
+
+        if (!map.has(key)) {
+          map.set(key, {
+            itemCode: normalizeCleanVal(r.itemCode),
+            productName: normalizeCleanVal(r.productName),
+            poNo: poVal,
+            containerNo: containerVal,
+            locationsSet: new Set(),
+            totalIn: 0,
+            totalOut: 0,
+            balance: 0,
+            unit: normalizeCleanVal(r.unit)
+          });
+        }
+
+        const entry = map.get(key);
+        if (entry.poNo === '-' && poVal !== '-') entry.poNo = poVal;
+        if (entry.containerNo === '-' && containerVal !== '-') entry.containerNo = containerVal;
+        if (locVal !== '-') entry.locationsSet.add(locVal);
+
+        if (isStockRows) {
+          const inQty = Number(r.totalIn || 0);
+          const outQty = Number(r.totalOut || 0);
+          const balQty = (r.balance !== undefined && r.balance !== null) ? Number(r.balance) : (inQty - outQty);
+          entry.totalIn += inQty;
+          entry.totalOut += outQty;
+          entry.balance += balQty;
+        } else {
+          const qtyVal = Number(r.qty || 0);
+          const isOut = String(r.type || r.status || '').toUpperCase().includes('OUT');
+          const inQty = isOut ? 0 : qtyVal;
+          const outQty = isOut ? qtyVal : 0;
+          entry.totalIn += inQty;
+          entry.totalOut += outQty;
+          entry.balance += (inQty - outQty);
+        }
+      });
+
+      return Array.from(map.values()).map(entry => ({
+        itemCode: entry.itemCode,
+        productName: entry.productName,
+        poNo: entry.poNo,
+        containerNo: entry.containerNo,
+        locationsText: Array.from(entry.locationsSet).join(', ') || '-',
+        totalIn: entry.totalIn,
+        totalOut: entry.totalOut,
+        balance: entry.balance,
+        unit: entry.unit
+      }));
     }
 
     function clearInboundForm() {
@@ -1540,32 +1627,26 @@
         const matchTo = !dateTo || (rowDate && rowDate <= dateTo);
         return matchKw && matchFrom && matchTo;
       });
-      const auditMap = new Map();
+
       let sumIn = 0, sumOut = 0;
       filteredHistory.forEach(h => {
         const qtyVal = Number(h.qty || 0);
         const isOut = String(h.type || '').toUpperCase().includes('OUT');
-        const inVal = isOut ? 0 : qtyVal;
-        const outVal = isOut ? qtyVal : 0;
-        sumIn += inVal; sumOut += outVal;
-        const key = `${dashOrVal(h.location)}||${dashOrVal(h.palletNo)}||${dashOrVal(h.itemCode)}||${dashOrVal(h.lotSerial)}||${dashOrVal(h.unit)}`;
-        if (!auditMap.has(key)) {
-          auditMap.set(key, { location: dashOrVal(h.location), palletNo: dashOrVal(h.palletNo), itemCode: dashOrVal(h.itemCode), productName: dashOrVal(h.productName), lotSerial: dashOrVal(h.lotSerial), poNo: dashOrVal(h.poNo), containerNo: dashOrVal(h.containerNo), totalIn: 0, totalOut: 0, balance: 0, unit: dashOrVal(h.unit) });
-        }
-        const entry = auditMap.get(key);
-        if (dashOrVal(h.poNo) !== '-') entry.poNo = dashOrVal(h.poNo);
-        if (dashOrVal(h.containerNo) !== '-') entry.containerNo = dashOrVal(h.containerNo);
-        entry.totalIn += inVal; entry.totalOut += outVal; entry.balance += (inVal - outVal);
+        if (isOut) sumOut += qtyVal;
+        else sumIn += qtyVal;
       });
-      const summaryRows = Array.from(auditMap.values());
+
+      const summaryRows = buildGroupedSummary(filteredHistory, false);
       lastAuditRows = summaryRows;
       document.getElementById('audit-stat-rows').textContent = summaryRows.length.toLocaleString();
       document.getElementById('audit-stat-in').textContent = sumIn.toLocaleString();
       document.getElementById('audit-stat-out').textContent = sumOut.toLocaleString();
       document.getElementById('audit-stat-bal').textContent = (sumIn - sumOut).toLocaleString();
+
       document.getElementById('audit-summary-tbody').innerHTML = summaryRows.length === 0
-        ? '<tr><td colspan="11" class="text-center text-muted py-3">ไม่พบข้อมูล</td></tr>'
-        : summaryRows.map(r => `<tr><td><span class="loc-pill">${r.location}</span></td><td class="pallet-text">${r.palletNo}</td><td class="fw-bold">${r.itemCode}</td><td>${r.productName}</td><td class="lot-text">${r.lotSerial}</td><td>${r.poNo !== '-' ? `<span class="po-pill">${r.poNo}</span>` : '-'}</td><td class="text-center">${r.containerNo}</td><td class="text-end fw-bold text-success">${r.totalIn.toLocaleString()}</td><td class="text-end fw-bold text-danger">${r.totalOut.toLocaleString()}</td><td class="text-end fw-bold text-primary">${r.balance.toLocaleString()}</td><td>${r.unit}</td></tr>`).join('');
+        ? '<tr><td colspan="9" class="text-center text-muted py-3">ไม่พบข้อมูล</td></tr>'
+        : summaryRows.map(r => `<tr><td class="fw-bold">${r.itemCode}</td><td>${r.productName}</td><td>${r.poNo !== '-' ? `<span class="po-pill">${r.poNo}</span>` : '-'}</td><td class="text-center">${r.containerNo}</td><td><span class="loc-pill">${r.locationsText}</span></td><td class="text-end fw-bold text-success">${r.totalIn.toLocaleString()}</td><td class="text-end fw-bold text-danger">${r.totalOut.toLocaleString()}</td><td class="text-end fw-bold text-primary">${r.balance.toLocaleString()}</td><td>${r.unit}</td></tr>`).join('');
+
       document.getElementById('audit-history-tbody').innerHTML = filteredHistory.length === 0
         ? '<tr><td colspan="10" class="text-center text-muted py-3">ไม่พบประวัติ</td></tr>'
         : filteredHistory.map(h => {
@@ -1583,8 +1664,8 @@
 
     function printAuditSheet() {
       if (!lastAuditRows || lastAuditRows.length === 0) return alert('ไม่มีข้อมูลสำหรับพิมพ์ค่ะ');
-      const rowsHtml = lastAuditRows.map((r, idx) => `<tr><td style="border:1px solid #000; padding:5px; text-align:center;">${idx + 1}</td><td style="border:1px solid #000; padding:5px; font-weight:bold;">${r.location}</td><td style="border:1px solid #000; padding:5px; text-align:center;">${r.palletNo}</td><td style="border:1px solid #000; padding:5px; text-align:center;">${r.poNo}</td><td style="border:1px solid #000; padding:5px; text-align:center;">${r.containerNo}</td><td style="border:1px solid #000; padding:5px;"><b>${r.itemCode}</b><br>${r.productName}</td><td style="border:1px solid #000; padding:5px; text-align:center;">${r.lotSerial}</td><td style="border:1px solid #000; padding:5px; text-align:right;">${r.balance.toLocaleString()} ${r.unit}</td><td style="border:1px solid #000; padding:5px; width:75px;"></td><td style="border:1px solid #000; padding:5px; width:75px;"></td></tr>`).join('');
-      document.getElementById('print-area').innerHTML = `<div style="width:280mm; margin:0 auto; padding:10px; background:#fff;"><h4>ใบตรวจนับสต็อกสินค้า (CYCLE COUNT SHEET - แนวนอน)</h4><table style="width:100%; border-collapse:collapse; font-size:12px;"><thead><tr style="background:#eee;"><th>ลำดับ</th><th>Location</th><th>Pallet No.</th><th>PO No.</th><th>Container</th><th>รหัส / ชื่อสินค้า</th><th>Lot Serial</th><th>ยอดในระบบ</th><th>นับจริง</th><th>ผลต่าง</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
+      const rowsHtml = lastAuditRows.map((r, idx) => `<tr><td style="border:1px solid #000; padding:5px; text-align:center;">${idx + 1}</td><td style="border:1px solid #000; padding:5px;"><b>${r.itemCode}</b><br>${r.productName}</td><td style="border:1px solid #000; padding:5px; text-align:center;">${r.poNo}</td><td style="border:1px solid #000; padding:5px; text-align:center;">${r.containerNo}</td><td style="border:1px solid #000; padding:5px; font-weight:bold;">${r.locationsText}</td><td style="border:1px solid #000; padding:5px; text-align:right;">${r.balance.toLocaleString()} ${r.unit}</td><td style="border:1px solid #000; padding:5px; width:75px;"></td><td style="border:1px solid #000; padding:5px; width:75px;"></td></tr>`).join('');
+      document.getElementById('print-area').innerHTML = `<div style="width:280mm; margin:0 auto; padding:10px; background:#fff;"><h4>ใบตรวจนับสต็อกสินค้า (CYCLE COUNT SHEET - แนวนอน)</h4><table style="width:100%; border-collapse:collapse; font-size:12px;"><thead><tr style="background:#eee;"><th>ลำดับ</th><th>รหัส / ชื่อสินค้า</th><th>PO No.</th><th>Container</th><th>พิกัด</th><th>ยอดในระบบ</th><th>นับจริง</th><th>ผลต่าง</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
       window.print();
     }
 
@@ -1612,19 +1693,39 @@
       const keyword = document.getElementById('dash-search').value.toLowerCase().trim();
       const lotBody = document.getElementById('dash-lot-summary-body');
       const locBody = document.getElementById('dash-active-loc-body');
-      const lotMap = new Map();
-      STOCK_DATA.forEach(item => {
-        const key = `${dashOrVal(item.itemCode)}||${dashOrVal(item.lotSerial)}||${dashOrVal(item.unit)}`;
-        if (!lotMap.has(key)) lotMap.set(key, { itemCode: dashOrVal(item.itemCode), productName: dashOrVal(item.productName), lotSerial: dashOrVal(item.lotSerial), totalIn: 0, totalOut: 0, balance: 0, unit: dashOrVal(item.unit) });
-        const entry = lotMap.get(key);
-        entry.totalIn += Number(item.totalIn || 0);
-        entry.totalOut += Number(item.totalOut || 0);
-        entry.balance += Number(item.balance || 0);
-      });
-      const filteredLots = Array.from(lotMap.values()).filter(entry => !keyword || String(entry.itemCode).toLowerCase().includes(keyword) || String(entry.productName).toLowerCase().includes(keyword) || String(entry.lotSerial).toLowerCase().includes(keyword) || String(entry.unit).toLowerCase().includes(keyword));
-      lotBody.innerHTML = filteredLots.length === 0 ? '<tr><td colspan="7" class="text-center text-muted py-3">ไม่พบข้อมูล</td></tr>' : filteredLots.map(entry => `<tr><td class="fw-bold">${entry.itemCode}</td><td>${entry.productName}</td><td class="lot-text">${entry.lotSerial}</td><td class="text-end fw-bold text-success">${entry.totalIn.toLocaleString()}</td><td class="text-end fw-bold text-danger">${entry.totalOut.toLocaleString()}</td><td class="text-end fw-bold text-primary">${entry.balance.toLocaleString()}</td><td>${entry.unit}</td></tr>`).join('');
-      const activeLocs = STOCK_DATA.filter(item => Number(item.balance || 0) > 0 && (!keyword || String(item.location).toLowerCase().includes(keyword) || String(item.itemCode).toLowerCase().includes(keyword) || String(item.productName).toLowerCase().includes(keyword) || String(item.palletNo).toLowerCase().includes(keyword) || String(item.lotSerial).toLowerCase().includes(keyword) || String(item.poNo).toLowerCase().includes(keyword) || String(item.containerNo).toLowerCase().includes(keyword)));
-      locBody.innerHTML = activeLocs.length === 0 ? '<tr><td colspan="9" class="text-center text-muted py-3">ไม่พบพิกัดคงเหลือ</td></tr>' : activeLocs.map(item => `<tr><td><span class="loc-pill">${dashOrVal(item.location)}</span></td><td class="fw-bold">${dashOrVal(item.itemCode)}</td><td>${dashOrVal(item.productName)}</td><td class="pallet-text">${dashOrVal(item.palletNo)}</td><td class="lot-text">${dashOrVal(item.lotSerial)}</td><td>${dashOrVal(item.poNo) !== '-' ? `<span class="po-pill">${dashOrVal(item.poNo)}</span>` : '-'}</td><td class="text-center">${dashOrVal(item.containerNo)}</td><td class="text-end fw-bold text-success">${Number(item.balance).toLocaleString()}</td><td>${dashOrVal(item.unit)}</td></tr>`).join('');
+
+      const groupedRows = buildGroupedSummary(STOCK_DATA, true);
+      const filteredGroups = groupedRows.filter(entry =>
+        !keyword ||
+        String(entry.itemCode).toLowerCase().includes(keyword) ||
+        String(entry.productName).toLowerCase().includes(keyword) ||
+        String(entry.poNo).toLowerCase().includes(keyword) ||
+        String(entry.containerNo).toLowerCase().includes(keyword) ||
+        String(entry.locationsText).toLowerCase().includes(keyword) ||
+        String(entry.unit).toLowerCase().includes(keyword)
+      );
+
+      lotBody.innerHTML = filteredGroups.length === 0
+        ? '<tr><td colspan="8" class="text-center text-muted py-3">ไม่พบข้อมูล</td></tr>'
+        : filteredGroups.map(entry => `<tr><td class="fw-bold">${entry.itemCode}</td><td>${entry.productName}</td><td>${entry.poNo !== '-' ? `<span class="po-pill">${entry.poNo}</span>` : '-'}</td><td class="text-center">${entry.containerNo}</td><td class="text-end fw-bold text-success">${entry.totalIn.toLocaleString()}</td><td class="text-end fw-bold text-danger">${entry.totalOut.toLocaleString()}</td><td class="text-end fw-bold text-primary">${entry.balance.toLocaleString()}</td><td>${entry.unit}</td></tr>`).join('');
+
+      const activeLocs = STOCK_DATA.filter(item =>
+        Number(item.balance || 0) > 0 && (
+          !keyword ||
+          String(item.location).toLowerCase().includes(keyword) ||
+          String(item.itemCode).toLowerCase().includes(keyword) ||
+          String(item.productName).toLowerCase().includes(keyword) ||
+          String(item.palletNo).toLowerCase().includes(keyword) ||
+          String(item.lotSerial).toLowerCase().includes(keyword) ||
+          String(item.poNo).toLowerCase().includes(keyword) ||
+          String(item.containerNo).toLowerCase().includes(keyword)
+        )
+      );
+
+      locBody.innerHTML = activeLocs.length === 0
+        ? '<tr><td colspan="9" class="text-center text-muted py-3">ไม่พบพิกัดคงเหลือ</td></tr>'
+        : activeLocs.map(item => `<tr><td><span class="loc-pill">${dashOrVal(item.location)}</span></td><td class="fw-bold">${dashOrVal(item.itemCode)}</td><td>${dashOrVal(item.productName)}</td><td class="pallet-text">${dashOrVal(item.palletNo)}</td><td class="lot-text">${dashOrVal(item.lotSerial)}</td><td>${dashOrVal(item.poNo) !== '-' ? `<span class="po-pill">${dashOrVal(item.poNo)}</span>` : '-'}</td><td class="text-center">${dashOrVal(item.containerNo)}</td><td class="text-end fw-bold text-success">${Number(item.balance).toLocaleString()}</td><td>${dashOrVal(item.unit)}</td></tr>`).join('');
+
       document.getElementById('stat-sku').textContent = activeLocs.length;
     }
 
